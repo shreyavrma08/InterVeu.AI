@@ -1,0 +1,629 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>InterVue.AI - Candidate Dashboard</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #4F46E5;
+            --primary-hover: #4338CA;
+            --secondary: #111827;
+            --bg-color: #F8FAFC;
+            --card-bg: #FFFFFF;
+            --text-primary: #111827;
+            --text-secondary: #64748B;
+            --success: #16A34A;
+            --warning: #F59E0B;
+            --error: #EF4444;
+            --border-color: #E2E8F0;
+            --sidebar-width: 260px;
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-primary);
+            overflow-x: hidden;
+        }
+
+        /* App Layout */
+        .app-container {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* Sidebar Styling */
+        .sidebar {
+            width: var(--sidebar-width);
+            background-color: #FFFFFF;
+            border-right: 1px solid var(--border-color);
+            display: flex;
+            flex-direction: column;
+            position: fixed;
+            top: 0;
+            bottom: 0;
+            left: 0;
+            z-index: 100;
+            transition: transform 0.3s ease;
+        }
+
+        .sidebar-brand {
+            padding: 24px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .brand-icon {
+            width: 36px;
+            height: 36px;
+            background: linear-gradient(135deg, var(--primary), #818CF8);
+            color: #ffffff;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 12px rgba(79, 70, 229, 0.25);
+        }
+
+        .sidebar-menu {
+            padding: 16px 12px;
+            overflow-y: auto;
+            flex-grow: 1;
+        }
+
+        .nav-category {
+            font-size: 0.75rem;
+            font-weight: 700;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            padding: 12px 12px 6px;
+        }
+
+        .nav-item-link {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 10px 12px;
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-size: 0.875rem;
+            font-weight: 500;
+            border-radius: 8px;
+            transition: all 0.2s ease;
+            margin-bottom: 2px;
+        }
+
+        .nav-item-link:hover {
+            background-color: #F1F5F9;
+            color: var(--text-primary);
+        }
+
+        .nav-item-link.active {
+            background-color: #EEF2FF;
+            color: var(--primary);
+            font-weight: 600;
+        }
+
+        /* Top Navbar */
+        .topbar {
+            height: 70px;
+            background-color: #FFFFFF;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 32px;
+            position: fixed;
+            top: 0;
+            right: 0;
+            left: var(--sidebar-width);
+            z-index: 90;
+            transition: left 0.3s ease;
+        }
+
+        .search-wrapper {
+            position: relative;
+            width: 320px;
+        }
+
+        .search-wrapper input {
+            padding-left: 40px;
+            border-radius: 20px;
+            border: 1px solid var(--border-color);
+            background-color: #F8FAFC;
+            font-size: 0.875rem;
+        }
+
+        .search-wrapper input:focus {
+            background-color: #FFFFFF;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 4px rgba(79, 70, 229, 0.1);
+        }
+
+        .search-icon {
+            position: absolute;
+            left: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-secondary);
+        }
+
+        /* Main Content Container */
+        .main-content {
+            margin-left: var(--sidebar-width);
+            margin-top: 70px;
+            padding: 32px;
+            width: calc(100% - var(--sidebar-width));
+            transition: margin-left 0.3s ease, width 0.3s ease;
+        }
+
+        /* Dash Cards */
+        .dash-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 24px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.02), 0 4px 12px rgba(0,0,0,0.01);
+            transition: all 0.2s ease;
+            height: 100%;
+        }
+
+        .dash-card:hover {
+            box-shadow: 0 8px 20px rgba(0,0,0,0.04);
+        }
+
+        .stat-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Quick Action Cards */
+        .action-card {
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 16px;
+            background: #FFFFFF;
+            text-decoration: none;
+            color: inherit;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            transition: all 0.2s ease;
+        }
+
+        .action-card:hover {
+            border-color: var(--primary);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(79, 70, 229, 0.1);
+            color: inherit;
+        }
+
+        /* Circular Progress */
+        .circle-progress-svg {
+            transform: rotate(-90deg);
+        }
+
+        .circle-progress-bg {
+            fill: none;
+            stroke: #E2E8F0;
+            stroke-width: 8;
+        }
+
+        .circle-progress-val {
+            fill: none;
+            stroke: var(--primary);
+            stroke-width: 8;
+            stroke-dasharray: 283;
+            stroke-dashoffset: 56; /* 80% completion */
+            stroke-linecap: round;
+            transition: stroke-dashoffset 1s ease;
+        }
+
+        /* Badges */
+        .badge-soft-success { background: #DCFCE7; color: #15803D; }
+        .badge-soft-primary { background: #EEF2FF; color: #4338CA; }
+        .badge-soft-warning { background: #FEF3C7; color: #B45309; }
+
+        /* Mobile Responsive adjustments */
+        @media (max-width: 991px) {
+            .sidebar { transform: translateX(-100%); }
+            .sidebar.show { transform: translateX(0); }
+            .topbar { left: 0; width: 100%; }
+            .main-content { margin-left: 0; width: 100%; padding: 20px; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="app-container">
+        <!-- SIDEBAR NAVIGATION -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-brand">
+                <div class="brand-icon">
+                    <i data-lucide="cpu" class="w-5 h-5"></i>
+                </div>
+                <span class="fw-bold fs-5 text-dark">InterVue<span style="color: var(--primary);">.AI</span></span>
+            </div>
+            
+            <div class="sidebar-menu">
+                <div class="nav-category">Main Menu</div>
+                <a href="#" class="nav-item-link active"><i data-lucide="layout-dashboard" class="w-4 h-4"></i> Dashboard</a>
+                <a href="#" class="nav-item-link"><i data-lucide="user" class="w-4 h-4"></i> My Profile</a>
+                <a href="#" class="nav-item-link"><i data-lucide="file-text" class="w-4 h-4"></i> Resume Analysis</a>
+                <a href="#" class="nav-item-link"><i data-lucide="video" class="w-4 h-4"></i> AI Interviews</a>
+                
+                <div class="nav-category">Assessments</div>
+                <a href="#" class="nav-item-link"><i data-lucide="code" class="w-4 h-4"></i> Coding Assessment</a>
+                <a href="#" class="nav-item-link"><i data-lucide="brain-circuit" class="w-4 h-4"></i> Aptitude Tests</a>
+                <a href="#" class="nav-item-link"><i data-lucide="bot" class="w-4 h-4"></i> AI Prep Coach</a>
+                <a href="#" class="nav-item-link"><i data-lucide="database" class="w-4 h-4"></i> Question Bank</a>
+                
+                <div class="nav-category">Analytics & Growth</div>
+                <a href="#" class="nav-item-link"><i data-lucide="bar-chart-3" class="w-4 h-4"></i> Performance Analytics</a>
+                <a href="#" class="nav-item-link"><i data-lucide="target" class="w-4 h-4"></i> Skill Gap Analysis</a>
+                <a href="#" class="nav-item-link"><i data-lucide="compass" class="w-4 h-4"></i> Learning Path</a>
+                <a href="#" class="nav-item-link"><i data-lucide="shield-check" class="w-4 h-4"></i> Job Readiness</a>
+                <a href="#" class="nav-item-link"><i data-lucide="history" class="w-4 h-4"></i> Interview History</a>
+
+                <div class="nav-category">Account</div>
+                <a href="#" class="nav-item-link"><i data-lucide="bell" class="w-4 h-4"></i> Notifications</a>
+                <a href="#" class="nav-item-link"><i data-lucide="settings" class="w-4 h-4"></i> Settings</a>
+                <a href="#" class="nav-item-link"><i data-lucide="help-circle" class="w-4 h-4"></i> Help & Support</a>
+            </div>
+        </aside>
+
+        <!-- TOP NAVBAR -->
+        <header class="topbar">
+            <div class="d-flex align-items-center gap-3">
+                <button class="btn btn-light d-lg-none" onclick="toggleSidebar()">
+                    <i data-lucide="menu" class="w-5 h-5"></i>
+                </button>
+                <div class="search-wrapper">
+                    <i data-lucide="search" class="w-4 h-4 search-icon"></i>
+                    <input type="text" class="form-control" placeholder="Search questions, skills, practice sets...">
+                </div>
+            </div>
+
+            <div class="d-flex align-items-center gap-3">
+                <!-- Notifications Bell -->
+                <div class="position-relative">
+                    <button class="btn btn-light rounded-circle p-2 position-relative">
+                        <i data-lucide="bell" class="w-5 h-5 text-secondary"></i>
+                        <span class="position-absolute top-0 start-100 translate-middle p-1 bg-danger border border-light rounded-circle"></span>
+                    </button>
+                </div>
+
+                <!-- User Profile Dropdown -->
+                <div class="dropdown">
+                    <a href="#" class="d-flex align-items-center gap-2 text-decoration-none dropdown-toggle text-dark" data-bs-toggle="dropdown">
+                        <img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&q=80&w=120" class="rounded-circle" width="36" height="36" alt="Avatar">
+                        <div class="d-none d-md-block text-start">
+                            <div class="fw-semibold small lh-1">Sarah Jenkins</div>
+                            <span class="text-secondary" style="font-size: 0.75rem;">Full Stack Candidate</span>
+                        </div>
+                    </a>
+                    <ul class="dropdown-menu dropdown-menu-end border-0 shadow-sm mt-2">
+                        <li><a class="dropdown-item" href="#"><i data-lucide="user" class="w-4 h-4 me-2"></i> My Profile</a></li>
+                        <li><a class="dropdown-item" href="#"><i data-lucide="settings" class="w-4 h-4 me-2"></i> Settings</a></li>
+                        <li><hr class="dropdown-divider"></li>
+                        <li><a class="dropdown-item text-danger" href="login.html"><i data-lucide="log-out" class="w-4 h-4 me-2"></i> Log out</a></li>
+                    </ul>
+                </div>
+            </div>
+        </header>
+
+        <!-- MAIN DASHBOARD CONTENT -->
+        <main class="main-content">
+            <!-- 1. Welcome Header Banner -->
+            <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4 gap-3">
+                <div>
+                    <h3 class="fw-bold mb-1">Welcome back, Sarah! 👋</h3>
+                    <p class="text-secondary mb-0">Your technical interview score improved by <strong class="text-success">+12%</strong> this week. Keep pushing!</p>
+                </div>
+                <a href="#" class="btn btn-primary d-inline-flex align-items-center gap-2 px-3 py-2 rounded-3" style="background-color: var(--primary);">
+                    <i data-lucide="video" class="w-4 h-4"></i> Start AI Mock Interview
+                </a>
+            </div>
+
+            <!-- 2. Four Key Stat Cards -->
+            <div class="row g-3 mb-4">
+                <div class="col-12 col-sm-6 col-xl-3">
+                    <div class="dash-card d-flex align-items-center justify-content-between">
+                        <div>
+                            <div class="text-secondary small fw-medium mb-1">Total Interviews</div>
+                            <h3 class="fw-bold mb-0">14</h3>
+                            <span class="text-success small fw-semibold"><i data-lucide="trending-up" class="w-3 h-3 d-inline"></i> +3 this week</span>
+                        </div>
+                        <div class="stat-icon bg-indigo-subtle text-primary" style="background: #EEF2FF;">
+                            <i data-lucide="video" class="w-6 h-6"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-12 col-sm-6 col-xl-3">
+                    <div class="dash-card d-flex align-items-center justify-content-between">
+                        <div>
+                            <div class="text-secondary small fw-medium mb-1">Avg. Interview Score</div>
+                            <h3 class="fw-bold mb-0">86%</h3>
+                            <span class="text-success small fw-semibold"><i data-lucide="trending-up" class="w-3 h-3 d-inline"></i> Top 8% percentile</span>
+                        </div>
+                        <div class="stat-icon" style="background: #DCFCE7; color: var(--success);">
+                            <i data-lucide="award" class="w-6 h-6"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-12 col-sm-6 col-xl-3">
+                    <div class="dash-card d-flex align-items-center justify-content-between">
+                        <div>
+                            <div class="text-secondary small fw-medium mb-1">Coding Problems</div>
+                            <h3 class="fw-bold mb-0">42 / 50</h3>
+                            <span class="text-primary small fw-semibold">84% Solved</span>
+                        </div>
+                        <div class="stat-icon" style="background: #FEF3C7; color: var(--warning);">
+                            <i data-lucide="code-2" class="w-6 h-6"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-12 col-sm-6 col-xl-3">
+                    <div class="dash-card d-flex align-items-center justify-content-between">
+                        <div>
+                            <div class="text-secondary small fw-medium mb-1">Job Readiness</div>
+                            <h3 class="fw-bold mb-0">80%</h3>
+                            <span class="text-success small fw-semibold">High Match</span>
+                        </div>
+                        <div class="stat-icon" style="background: #F3E8FF; color: #9333EA;">
+                            <i data-lucide="shield-check" class="w-6 h-6"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 3. Quick Action Cards -->
+            <div class="row g-3 mb-4">
+                <div class="col-6 col-lg-3">
+                    <a href="#" class="action-card">
+                        <div class="p-2 rounded-3 bg-primary text-white"><i data-lucide="play-circle" class="w-5 h-5"></i></div>
+                        <div>
+                            <div class="fw-semibold small">Start AI Mock</div>
+                            <div class="text-secondary" style="font-size: 0.75rem;">Simulate real interview</div>
+                        </div>
+                    </a>
+                </div>
+                <div class="col-6 col-lg-3">
+                    <a href="#" class="action-card">
+                        <div class="p-2 rounded-3 bg-success text-white"><i data-lucide="file-search" class="w-5 h-5"></i></div>
+                        <div>
+                            <div class="fw-semibold small">Analyze Resume</div>
+                            <div class="text-secondary" style="font-size: 0.75rem;">Check ATS score</div>
+                        </div>
+                    </a>
+                </div>
+                <div class="col-6 col-lg-3">
+                    <a href="#" class="action-card">
+                        <div class="p-2 rounded-3 bg-warning text-white"><i data-lucide="terminal" class="w-5 h-5"></i></div>
+                        <div>
+                            <div class="fw-semibold small">Take Coding Test</div>
+                            <div class="text-secondary" style="font-size: 0.75rem;">Data structures & algo</div>
+                        </div>
+                    </a>
+                </div>
+                <div class="col-6 col-lg-3">
+                    <a href="#" class="action-card">
+                        <div class="p-2 rounded-3 bg-info text-white"><i data-lucide="brain" class="w-5 h-5"></i></div>
+                        <div>
+                            <div class="fw-semibold small">Practice Aptitude</div>
+                            <div class="text-secondary" style="font-size: 0.75rem;">Logic & reasoning</div>
+                        </div>
+                    </a>
+                </div>
+            </div>
+
+            <!-- 4. Visual Charts Section -->
+            <div class="row g-4 mb-4">
+                <!-- Interview Performance Trend (Line Chart) -->
+                <div class="col-12 col-xl-8">
+                    <div class="dash-card">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <div>
+                                <h6 class="fw-bold mb-0">Interview Performance Trend</h6>
+                                <span class="text-secondary small">Scores over the last 6 mock attempts</span>
+                            </div>
+                            <select class="form-select form-select-sm w-auto">
+                                <option>Last 30 days</option>
+                                <option>Last 3 months</option>
+                            </select>
+                        </div>
+                        <div style="height: 260px;">
+                            <canvas id="trendChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Job Readiness & Skill Radar -->
+                <div class="col-12 col-xl-4">
+                    <div class="dash-card text-center d-flex flex-column align-items-center justify-content-center">
+                        <h6 class="fw-bold mb-1 w-100 text-start">Overall Job Readiness</h6>
+                        <span class="text-secondary small mb-3 w-100 text-start">Target: Senior Frontend Engineer</span>
+                        
+                        <div class="position-relative my-2">
+                            <svg width="120" height="120" viewBox="0 0 100 100" class="circle-progress-svg">
+                                <circle cx="50" cy="50" r="45" class="circle-progress-bg"/>
+                                <circle cx="50" cy="50" r="45" class="circle-progress-val"/>
+                            </svg>
+                            <div class="position-absolute top-50 start-50 translate-middle">
+                                <span class="h4 fw-bold mb-0">80%</span>
+                            </div>
+                        </div>
+                        <p class="text-secondary small mt-2 mb-0">You are ready for <strong>Tier-1 Tech Roles</strong>. Solve 3 more System Design challenges to hit 90%.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row g-4 mb-4">
+                <!-- Skill Radar Chart -->
+                <div class="col-12 col-lg-6">
+                    <div class="dash-card">
+                        <h6 class="fw-bold mb-1">Skill Competency Map</h6>
+                        <span class="text-secondary small mb-3 d-block">AI Evaluation across key technical domains</span>
+                        <div style="height: 250px;">
+                            <canvas id="skillRadarChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Strongest vs Weakest Skills -->
+                <div class="col-12 col-lg-6">
+                    <div class="dash-card">
+                        <h6 class="fw-bold mb-3">Skill Breakdown & Insights</h6>
+                        
+                        <div class="mb-4">
+                            <div class="text-success small fw-bold mb-2 d-flex align-items-center gap-1">
+                                <i data-lucide="check-circle-2" class="w-4 h-4"></i> Strongest Skillsets
+                            </div>
+                            <div class="d-flex flex-wrap gap-2">
+                                <span class="badge badge-soft-success p-2 rounded-2">React / Modern JS (94%)</span>
+                                <span class="badge badge-soft-success p-2 rounded-2">System Architecture (88%)</span>
+                                <span class="badge badge-soft-success p-2 rounded-2">Communication (86%)</span>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <div class="text-warning small fw-bold mb-2 d-flex align-items-center gap-1">
+                                <i data-lucide="alert-triangle" class="w-4 h-4"></i> Focus & Improvement Areas
+                            </div>
+                            <div class="d-flex flex-wrap gap-2">
+                                <span class="badge badge-soft-warning p-2 rounded-2">Data Structures & Algo (68%)</span>
+                                <span class="badge badge-soft-warning p-2 rounded-2">SQL Optimization (71%)</span>
+                            </div>
+                        </div>
+
+                        <!-- AI Recommendation Banner -->
+                        <div class="p-3 bg-light rounded-3 border mt-3">
+                            <div class="d-flex align-items-start gap-2">
+                                <i data-lucide="sparkles" class="w-4 h-4 text-primary mt-1"></i>
+                                <div>
+                                    <strong class="small d-block text-dark">AI Preparation Tip</strong>
+                                    <span class="text-secondary" style="font-size: 0.8rem;">Practice graph traversal questions to boost your Data Structures metric before your next mock.</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 5. Recent Interview History Table -->
+            <div class="row mb-4">
+                <div class="col-12">
+                    <div class="dash-card p-0 overflow-hidden">
+                        <div class="p-3 border-bottom d-flex justify-content-between align-items-center bg-white">
+                            <div>
+                                <h6 class="fw-bold mb-0">Recent Mock Interviews</h6>
+                                <span class="text-secondary small">Your past session logs and performance metrics</span>
+                            </div>
+                            <a href="#" class="btn btn-sm btn-outline-secondary">View All</a>
+                        </div>
+                        <div class="table-responsive">
+                            <table class="table align-middle mb-0">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th class="ps-4">Interview Title</th>
+                                        <th>Date</th>
+                                        <th>Duration</th>
+                                        <th>Overall Score</th>
+                                        <th>Status</th>
+                                        <th class="text-end pe-4">Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td class="ps-4 fw-semibold">
+                                            <div class="d-flex align-items-center gap-2">
+                                                <i data-lucide="code" class="w-4 h-4 text-primary"></i>
+                                                Senior Frontend Developer Practice
+                                            </div>
+                                        </td>
+                                        <td class="text-secondary small">Oct 28, 2026</td>
+                                        <td class="text-secondary small">45 mins</td>
+                                        <td><span class="fw-bold text-success">88%</span></td>
+                                        <td><span class="badge bg-success-subtle text-success">Completed</span></td>
+                                        <td class="text-end pe-4"><a href="#" class="btn btn-sm btn-light border">View Report</a></td>
+                                    </tr>
+                                    <tr>
+                                        <td class="ps-4 fw-semibold">
+                                            <div class="d-flex align-items-center gap-2">
+                                                <i data-lucide="layers" class="w-4 h-4 text-primary"></i>
+                                                System Design Simulation
+                                            </div>
+                                        </td>
+                                        <td class="text-secondary small">Oct 24, 2026</td>
+                                        <td class="text-secondary small">60 mins</td>
+                                        <td><span class="fw-bold text-primary">82%</span></td>
+                                        <td><span class="badge bg-success-subtle text-success">Completed</span></td>
+                                        <td class="text-end pe-4"><a href="#" class="btn btn-sm btn-light border">View Report</a></td>
+                                    </tr>
+                                    <tr>
+                                        <td class="ps-4 fw-semibold">
+                                            <div class="d-flex align-items-center gap-2">
+                                                <i data-lucide="message-square" class="w-4 h-4 text-primary"></i>
+                                                Behavioral & HR Round
+                                            </div>
+                                        </td>
+                                        <td class="text-secondary small">Oct 18, 2026</td>
+                                        <td class="text-secondary small">30 mins</td>
+                                        <td><span class="fw-bold text-warning">76%</span></td>
+                                        <td><span class="badge bg-success-subtle text-success">Completed</span></td>
+                                        <td class="text-end pe-4"><a href="#" class="btn btn-sm btn-light border">View Report</a></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 6. Upcoming Reminder & Recommended Activities -->
+            <div class="row g-4">
+                <div class="col-12 col-md-6">
+                    <div class="dash-card border-primary" style="background: linear-gradient(135deg, #FFFFFF, #EEF2FF);">
+                        <div class="d-flex align-items-center gap-3">
+                            <div class="p-3 rounded-circle bg-primary text-white">
+                                <i data-lucide="calendar" class="w-6 h-6"></i>
+                            </div>
+                            <div>
+                                <span class="badge bg-primary mb-1">Upcoming Practice</span>
+                                <h6 class="fw-bold mb-1">Live AI Behavioral Mock</h6>
+                                <p class="text-secondary small mb-0">Scheduled for Today at 5:00 PM (30 Mins)</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-12 col-md-6">
+                    <div class="dash-card">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <h6 class="fw-bold mb-0">Recommended Learning Path</h6>
+                            <a href="#" class="small text-primary text-decoration-none">Explore All</a>
+                        </div>
+                        <div class="d-flex align-items-center justify-content-between p-2 rounded-2 bg-light mb-2">
+                            <span class="small fw-semibold"><i data-lucide="play-circle" class="w-4 h-4 text-primary me-2"></i> Master Dynamic Programming Patterns</span>
+                            <span class="badge bg-white text-dark border">15 mins</span>
+                        </div>
+                        <div class="d-flex align-items-center

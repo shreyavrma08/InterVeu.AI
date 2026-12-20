@@ -1,0 +1,741 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>InterVue.AI - Candidate Profile Management</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #4F46E5;
+            --primary-hover: #4338CA;
+            --secondary: #111827;
+            --bg-color: #F8FAFC;
+            --card-bg: #FFFFFF;
+            --text-primary: #111827;
+            --text-secondary: #64748B;
+            --success: #16A34A;
+            --warning: #F59E0B;
+            --error: #EF4444;
+            --border-color: #E2E8F0;
+            --sidebar-width: 260px;
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-primary);
+            overflow-x: hidden;
+        }
+
+        .app-container {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* Sidebar Styling */
+        .sidebar {
+            width: var(--sidebar-width);
+            background-color: #FFFFFF;
+            border-right: 1px solid var(--border-color);
+            display: flex;
+            flex-direction: column;
+            position: fixed;
+            top: 0;
+            bottom: 0;
+            left: 0;
+            z-index: 100;
+            transition: transform 0.3s ease;
+        }
+
+        .sidebar-brand {
+            padding: 24px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .brand-icon {
+            width: 36px;
+            height: 36px;
+            background: linear-gradient(135deg, var(--primary), #818CF8);
+            color: #ffffff;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 12px rgba(79, 70, 229, 0.25);
+        }
+
+        .sidebar-menu {
+            padding: 16px 12px;
+            overflow-y: auto;
+            flex-grow: 1;
+        }
+
+        .nav-category {
+            font-size: 0.75rem;
+            font-weight: 700;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            padding: 12px 12px 6px;
+        }
+
+        .nav-item-link {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 10px 12px;
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-size: 0.875rem;
+            font-weight: 500;
+            border-radius: 8px;
+            transition: all 0.2s ease;
+            margin-bottom: 2px;
+        }
+
+        .nav-item-link:hover {
+            background-color: #F1F5F9;
+            color: var(--text-primary);
+        }
+
+        .nav-item-link.active {
+            background-color: #EEF2FF;
+            color: var(--primary);
+            font-weight: 600;
+        }
+
+        /* Top Navbar */
+        .topbar {
+            height: 70px;
+            background-color: #FFFFFF;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 32px;
+            position: fixed;
+            top: 0;
+            right: 0;
+            left: var(--sidebar-width);
+            z-index: 90;
+            transition: left 0.3s ease;
+        }
+
+        .search-wrapper {
+            position: relative;
+            width: 320px;
+        }
+
+        .search-wrapper input {
+            padding-left: 40px;
+            border-radius: 20px;
+            border: 1px solid var(--border-color);
+            background-color: #F8FAFC;
+            font-size: 0.875rem;
+        }
+
+        .search-wrapper input:focus {
+            background-color: #FFFFFF;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 4px rgba(79, 70, 229, 0.1);
+        }
+
+        .search-icon {
+            position: absolute;
+            left: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-secondary);
+        }
+
+        /* Main Content Container */
+        .main-content {
+            margin-left: var(--sidebar-width);
+            margin-top: 70px;
+            padding: 32px;
+            width: calc(100% - var(--sidebar-width));
+            transition: margin-left 0.3s ease, width 0.3s ease;
+        }
+
+        /* Profile Cards & Avatar */
+        .profile-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 24px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.02);
+            margin-bottom: 24px;
+        }
+
+        .avatar-container {
+            position: relative;
+            width: 110px;
+            height: 110px;
+        }
+
+        .avatar-img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-radius: 50%;
+            border: 4px solid #FFFFFF;
+            box-shadow: 0 4px 14px rgba(0,0,0,0.1);
+        }
+
+        .avatar-upload-btn {
+            position: absolute;
+            bottom: 2px;
+            right: 2px;
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            background: var(--primary);
+            color: #fff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            border: 2px solid #fff;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+            transition: background 0.2s;
+        }
+
+        .avatar-upload-btn:hover {
+            background: var(--primary-hover);
+        }
+
+        /* Nav Tabs */
+        .profile-tabs .nav-link {
+            color: var(--text-secondary);
+            font-weight: 600;
+            font-size: 0.9rem;
+            border: none;
+            border-bottom: 2px solid transparent;
+            padding: 12px 20px;
+            border-radius: 0;
+            transition: all 0.2s;
+        }
+
+        .profile-tabs .nav-link:hover {
+            color: var(--primary);
+        }
+
+        .profile-tabs .nav-link.active {
+            color: var(--primary);
+            background: transparent;
+            border-bottom: 2px solid var(--primary);
+        }
+
+        .skill-tag {
+            background: #EEF2FF;
+            color: var(--primary);
+            font-weight: 600;
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .skill-tag-remove {
+            cursor: pointer;
+            opacity: 0.7;
+            transition: opacity 0.2s;
+        }
+
+        .skill-tag-remove:hover {
+            opacity: 1;
+            color: var(--error);
+        }
+
+        .timeline-item {
+            position: relative;
+            padding-left: 28px;
+            border-left: 2px solid var(--border-color);
+            padding-bottom: 24px;
+        }
+
+        .timeline-item:last-child {
+            padding-bottom: 0;
+            border-left: 2px solid transparent;
+        }
+
+        .timeline-dot {
+            position: absolute;
+            left: -7px;
+            top: 2px;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: var(--primary);
+            border: 2px solid #fff;
+        }
+
+        /* Editing View States */
+        .view-mode { display: block; }
+        .edit-mode { display: none; }
+        .is-editing .view-mode { display: none; }
+        .is-editing .edit-mode { display: block; }
+
+        @media (max-width: 991px) {
+            .sidebar { transform: translateX(-100%); }
+            .sidebar.show { transform: translateX(0); }
+            .topbar { left: 0; width: 100%; }
+            .main-content { margin-left: 0; width: 100%; padding: 20px; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="app-container">
+        <!-- SIDEBAR NAVIGATION -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-brand">
+                <div class="brand-icon">
+                    <i data-lucide="cpu" class="w-5 h-5"></i>
+                </div>
+                <span class="fw-bold fs-5 text-dark">InterVue<span style="color: var(--primary);">.AI</span></span>
+            </div>
+            
+            <div class="sidebar-menu">
+                <div class="nav-category">Main Menu</div>
+                <a href="#" class="nav-item-link"><i data-lucide="layout-dashboard" class="w-4 h-4"></i> Dashboard</a>
+                <a href="#" class="nav-item-link active"><i data-lucide="user" class="w-4 h-4"></i> My Profile</a>
+                <a href="#" class="nav-item-link"><i data-lucide="file-text" class="w-4 h-4"></i> Resume Analysis</a>
+                <a href="#" class="nav-item-link"><i data-lucide="video" class="w-4 h-4"></i> AI Interviews</a>
+                
+                <div class="nav-category">Assessments</div>
+                <a href="#" class="nav-item-link"><i data-lucide="code" class="w-4 h-4"></i> Coding Assessment</a>
+                <a href="#" class="nav-item-link"><i data-lucide="brain-circuit" class="w-4 h-4"></i> Aptitude Tests</a>
+                <a href="#" class="nav-item-link"><i data-lucide="bot" class="w-4 h-4"></i> AI Prep Coach</a>
+
+                <div class="nav-category">Account</div>
+                <a href="#" class="nav-item-link"><i data-lucide="settings" class="w-4 h-4"></i> Settings</a>
+                <a href="#" class="nav-item-link text-danger"><i data-lucide="log-out" class="w-4 h-4"></i> Log out</a>
+            </div>
+        </aside>
+
+        <!-- TOP NAVBAR -->
+        <header class="topbar">
+            <div class="d-flex align-items-center gap-3">
+                <button class="btn btn-light d-lg-none" onclick="toggleSidebar()">
+                    <i data-lucide="menu" class="w-5 h-5"></i>
+                </button>
+                <div class="search-wrapper">
+                    <i data-lucide="search" class="w-4 h-4 search-icon"></i>
+                    <input type="text" class="form-control" placeholder="Search profile settings...">
+                </div>
+            </div>
+
+            <div class="d-flex align-items-center gap-3">
+                <div class="dropdown">
+                    <a href="#" class="d-flex align-items-center gap-2 text-decoration-none dropdown-toggle text-dark" data-bs-toggle="dropdown">
+                        <img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&q=80&w=120" id="topbar-avatar" class="rounded-circle" width="36" height="36" alt="Avatar">
+                        <div class="d-none d-md-block text-start">
+                            <div class="fw-semibold small lh-1" id="topbar-name">Sarah Jenkins</div>
+                            <span class="text-secondary" style="font-size: 0.75rem;">Candidate</span>
+                        </div>
+                    </a>
+                    <ul class="dropdown-menu dropdown-menu-end border-0 shadow-sm mt-2">
+                        <li><a class="dropdown-item text-danger" href="#"><i data-lucide="log-out" class="w-4 h-4 me-2"></i> Log out</a></li>
+                    </ul>
+                </div>
+            </div>
+        </header>
+
+        <!-- MAIN CONTENT AREA -->
+        <main class="main-content">
+            
+            <!-- Global Action Bar -->
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <div>
+                    <h4 class="fw-bold mb-1">Candidate Profile Management</h4>
+                    <p class="text-secondary small mb-0">Keep your information up to date for precise AI interview matching</p>
+                </div>
+                <div class="d-flex gap-2">
+                    <button id="btn-toggle-edit" onclick="toggleEditMode()" class="btn btn-primary d-inline-flex align-items-center gap-2" style="background-color: var(--primary);">
+                        <i data-lucide="edit-3" class="w-4 h-4"></i>
+                        <span id="edit-btn-text">Edit Profile</span>
+                    </button>
+                    <button id="btn-cancel-edit" onclick="toggleEditMode(false)" class="btn btn-outline-secondary edit-mode">
+                        Cancel
+                    </button>
+                </div>
+            </div>
+
+            <!-- SECTION 1: HEADER & PROFILE COMPLETION BAR -->
+            <div class="profile-card">
+                <div class="row align-items-center g-4">
+                    <div class="col-12 col-md-auto text-center text-md-start">
+                        <div class="avatar-container mx-auto">
+                            <img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&q=80&w=200" id="profile-avatar-img" class="avatar-img" alt="Profile Picture">
+                            <label for="avatar-input" class="avatar-upload-btn" title="Upload new photo">
+                                <i data-lucide="camera" class="w-4 h-4"></i>
+                            </label>
+                            <input type="file" id="avatar-input" accept="image/*" class="d-none" onchange="handleAvatarChange(event)">
+                        </div>
+                    </div>
+                    <div class="col-12 col-md">
+                        <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-start">
+                            <div>
+                                <h4 class="fw-bold mb-1" id="display-name">Sarah Jenkins</h4>
+                                <div class="text-secondary fw-semibold mb-2 d-flex align-items-center gap-2 flex-wrap">
+                                    <span id="display-headline"><i data-lucide="briefcase" class="w-4 h-4 text-primary d-inline"></i> Senior Frontend Engineer</span>
+                                    <span>•</span>
+                                    <span id="display-location"><i data-lucide="map-pin" class="w-4 h-4 text-danger d-inline"></i> San Francisco, CA</span>
+                                </div>
+                                <div class="d-flex align-items-center gap-2 flex-wrap">
+                                    <span class="badge bg-primary-subtle text-primary border border-primary-subtle"><i data-lucide="globe" class="w-3 h-3 d-inline"></i> English (Native)</span>
+                                    <span class="badge bg-success-subtle text-success border border-success-subtle"><i data-lucide="check-circle" class="w-3 h-3 d-inline"></i> Identity Verified</span>
+                                </div>
+                            </div>
+
+                            <!-- Profile Completion Widget -->
+                            <div class="mt-3 mt-md-0 p-3 rounded-3 bg-light border text-start text-md-end" style="min-width: 220px;">
+                                <div class="d-flex justify-content-between align-items-center mb-1">
+                                    <span class="small fw-semibold text-secondary">Profile Completeness</span>
+                                    <span class="fw-bold text-primary" id="completion-percentage">90%</span>
+                                </div>
+                                <div class="progress" style="height: 6px;">
+                                    <div class="progress-bar bg-primary" id="completion-bar" role="progressbar" style="width: 90%;"></div>
+                                </div>
+                                <span class="text-muted d-block mt-1" style="font-size: 0.75rem;" id="completion-tip">Add 1 more certification for 100%</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB NAVIGATION -->
+            <ul class="nav nav-tabs profile-tabs mb-4 border-bottom" id="profileTab" role="tablist">
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link active" id="overview-tab" data-bs-toggle="tab" data-bs-target="#tab-overview" type="button" role="tab">Overview & Personal</button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link" id="experience-tab" data-bs-toggle="tab" data-bs-target="#tab-experience" type="button" role="tab">Experience & Education</button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link" id="skills-tab" data-bs-toggle="tab" data-bs-target="#tab-skills" type="button" role="tab">Skills & Expertise</button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link" id="projects-tab" data-bs-toggle="tab" data-bs-target="#tab-projects" type="button" role="tab">Projects & Certifications</button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link" id="preferences-tab" data-bs-toggle="tab" data-bs-target="#tab-preferences" type="button" role="tab">Career Preferences</button>
+                </li>
+            </ul>
+
+            <!-- TAB CONTENTS -->
+            <div class="tab-content" id="profileTabContent">
+
+                <!-- TAB 1: OVERVIEW & PERSONAL -->
+                <div class="tab-pane fade show active" id="tab-overview" role="tabpanel">
+                    <div class="row g-4">
+                        <div class="col-12 col-lg-8">
+                            <!-- Professional Summary -->
+                            <div class="profile-card">
+                                <h6 class="fw-bold mb-3">Professional Summary</h6>
+                                <div class="view-mode">
+                                    <p class="text-secondary mb-0" id="display-summary">
+                                        Passionate Senior Frontend Engineer with 6+ years of experience building scalable SaaS web applications using React, TypeScript, and modern design systems. Proven track record of improving web app performance by 40% and leading engineering teams.
+                                    </p>
+                                </div>
+                                <div class="edit-mode">
+                                    <textarea class="form-control" id="input-summary" rows="4">Passionate Senior Frontend Engineer with 6+ years of experience building scalable SaaS web applications using React, TypeScript, and modern design systems. Proven track record of improving web app performance by 40% and leading engineering teams.</textarea>
+                                </div>
+                            </div>
+
+                            <!-- Personal Details -->
+                            <div class="profile-card">
+                                <h6 class="fw-bold mb-3">Personal Details</h6>
+                                <div class="row g-3">
+                                    <div class="col-md-6">
+                                        <label class="form-label small fw-semibold text-secondary">Full Name</label>
+                                        <div class="view-mode fw-semibold" id="view-fullname">Sarah Jenkins</div>
+                                        <input type="text" class="form-control edit-mode" id="input-fullname" value="Sarah Jenkins">
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label small fw-semibold text-secondary">Professional Headline</label>
+                                        <div class="view-mode fw-semibold" id="view-headline-val">Senior Frontend Engineer</div>
+                                        <input type="text" class="form-control edit-mode" id="input-headline" value="Senior Frontend Engineer">
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label small fw-semibold text-secondary">Email Address</label>
+                                        <div class="view-mode fw-semibold" id="view-email">sarah.jenkins@example.com</div>
+                                        <input type="email" class="form-control edit-mode" id="input-email" value="sarah.jenkins@example.com">
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label small fw-semibold text-secondary">Phone Number</label>
+                                        <div class="view-mode fw-semibold" id="view-phone">+1 (555) 234-5678</div>
+                                        <input type="tel" class="form-control edit-mode" id="input-phone" value="+1 (555) 234-5678">
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label small fw-semibold text-secondary">Location</label>
+                                        <div class="view-mode fw-semibold" id="view-loc-val">San Francisco, CA</div>
+                                        <input type="text" class="form-control edit-mode" id="input-location" value="San Francisco, CA">
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label small fw-semibold text-secondary">Preferred Interview Language</label>
+                                        <div class="view-mode fw-semibold" id="view-lang">English (US)</div>
+                                        <select class="form-select edit-mode" id="input-lang">
+                                            <option selected>English (US)</option>
+                                            <option>Spanish</option>
+                                            <option>German</option>
+                                            <option>Hindi</option>
+                                        </select>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Sidebar Quick Overview -->
+                        <div class="col-12 col-lg-4">
+                            <div class="profile-card">
+                                <h6 class="fw-bold mb-3">Quick Overview</h6>
+                                <ul class="list-unstyled mb-0">
+                                    <li class="d-flex justify-content-between py-2 border-bottom">
+                                        <span class="text-secondary small">Total Experience</span>
+                                        <span class="fw-semibold small">6.5 Years</span>
+                                    </li>
+                                    <li class="d-flex justify-content-between py-2 border-bottom">
+                                        <span class="text-secondary small">Highest Degree</span>
+                                        <span class="fw-semibold small">B.S. Computer Science</span>
+                                    </li>
+                                    <li class="d-flex justify-content-between py-2 border-bottom">
+                                        <span class="text-secondary small">Primary Role</span>
+                                        <span class="fw-semibold small">Frontend / Full-Stack</span>
+                                    </li>
+                                    <li class="d-flex justify-content-between py-2">
+                                        <span class="text-secondary small">Notice Period</span>
+                                        <span class="badge bg-success-subtle text-success">Immediate</span>
+                                    </li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- TAB 2: EXPERIENCE & EDUCATION -->
+                <div class="tab-pane fade" id="tab-experience" role="tabpanel">
+                    <div class="row g-4">
+                        <div class="col-12 col-lg-6">
+                            <div class="profile-card">
+                                <div class="d-flex justify-content-between align-items-center mb-4">
+                                    <h6 class="fw-bold mb-0">Work Experience</h6>
+                                    <button class="btn btn-sm btn-outline-primary" onclick="openAddExperienceModal()">+ Add Experience</button>
+                                </div>
+                                <div id="experience-container">
+                                    <div class="timeline-item" id="exp-1">
+                                        <div class="timeline-dot"></div>
+                                        <div class="d-flex justify-content-between align-items-start">
+                                            <div>
+                                                <h6 class="fw-bold mb-0">Senior Frontend Developer</h6>
+                                                <div class="text-primary small fw-semibold">TechCorp Solutions Inc.</div>
+                                            </div>
+                                            <button class="btn btn-sm text-danger p-0 edit-mode" onclick="deleteItem('exp-1')"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+                                        </div>
+                                        <span class="text-secondary small d-block my-1">2022 - Present • Full-time</span>
+                                        <p class="text-secondary small mb-0">Architected micro-frontend React application and improved load speeds by 35%.</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-12 col-lg-6">
+                            <div class="profile-card">
+                                <div class="d-flex justify-content-between align-items-center mb-4">
+                                    <h6 class="fw-bold mb-0">Education Details</h6>
+                                    <button class="btn btn-sm btn-outline-primary" onclick="openAddEducationModal()">+ Add Education</button>
+                                </div>
+                                <div id="education-container">
+                                    <div class="timeline-item" id="edu-1">
+                                        <div class="timeline-dot" style="background: var(--success);"></div>
+                                        <div class="d-flex justify-content-between align-items-start">
+                                            <div>
+                                                <h6 class="fw-bold mb-0">B.S. in Computer Science</h6>
+                                                <div class="text-success small fw-semibold">University of California, Berkeley</div>
+                                            </div>
+                                            <button class="btn btn-sm text-danger p-0 edit-mode" onclick="deleteItem('edu-1')"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+                                        </div>
+                                        <span class="text-secondary small d-block my-1">Graduated 2020 • GPA 3.8</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- TAB 3: SKILLS & EXPERTISE -->
+                <div class="tab-pane fade" id="tab-skills" role="tabpanel">
+                    <div class="row g-4">
+                        <div class="col-12 col-lg-6">
+                            <div class="profile-card">
+                                <h6 class="fw-bold mb-3">Technical Proficiency Indicators</h6>
+                                <div class="mb-3">
+                                    <div class="d-flex justify-content-between mb-1">
+                                        <span class="small fw-semibold">React.js / Next.js</span>
+                                        <span class="small fw-bold text-primary">95%</span>
+                                    </div>
+                                    <div class="progress" style="height: 6px;"><div class="progress-bar bg-primary" style="width: 95%;"></div></div>
+                                </div>
+                                <div class="mb-3">
+                                    <div class="d-flex justify-content-between mb-1">
+                                        <span class="small fw-semibold">TypeScript & JavaScript</span>
+                                        <span class="small fw-bold text-primary">90%</span>
+                                    </div>
+                                    <div class="progress" style="height: 6px;"><div class="progress-bar bg-primary" style="width: 90%;"></div></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-12 col-lg-6">
+                            <div class="profile-card mb-4">
+                                <h6 class="fw-bold mb-3">Languages & Frameworks</h6>
+                                <div class="d-flex flex-wrap gap-2">
+                                    <span class="skill-tag">JavaScript</span>
+                                    <span class="skill-tag">TypeScript</span>
+                                    <span class="skill-tag">Python</span>
+                                    <span class="skill-tag">React</span>
+                                </div>
+                            </div>
+                            <div class="profile-card">
+                                <h6 class="fw-bold mb-3">Soft Skills</h6>
+                                <div class="d-flex flex-wrap gap-2">
+                                    <span class="skill-tag" style="background:#E0F2FE; color:#0369A1;">Technical Leadership</span>
+                                    <span class="skill-tag" style="background:#E0F2FE; color:#0369A1;">Problem Solving</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- TAB 4: PROJECTS & CERTIFICATIONS -->
+                <div class="tab-pane fade" id="tab-projects" role="tabpanel">
+                    <div class="row g-4">
+                        <div class="col-12 col-lg-7">
+                            <div class="profile-card">
+                                <h6 class="fw-bold mb-3">Projects</h6>
+                                <div class="p-3 border rounded-3 bg-light mb-2">
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <h6 class="fw-bold mb-1">AI Mock Interview Platform UI</h6>
+                                        <a href="https://github.com" target="_blank" class="text-secondary"><i data-lucide="github" class="w-4 h-4"></i></a>
+                                    </div>
+                                    <p class="text-secondary small mb-2">Interactive AI candidate preparation workspace designed using HTML5/Bootstrap 5.</p>
+                                    <span class="badge bg-white text-dark border">React</span>
+                                    <span class="badge bg-white text-dark border">FastAPI</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-12 col-lg-5">
+                            <div class="profile-card">
+                                <h6 class="fw-bold mb-3">Certifications</h6>
+                                <div class="d-flex align-items-center gap-3 p-2 border-bottom">
+                                    <i data-lucide="award" class="w-6 h-6 text-primary"></i>
+                                    <div>
+                                        <strong class="small d-block">AWS Certified Developer</strong>
+                                        <span class="text-secondary" style="font-size: 0.75rem;">Issued 2023</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- TAB 5: CAREER PREFERENCES -->
+                <div class="tab-pane fade" id="tab-preferences" role="tabpanel">
+                    <div class="profile-card">
+                        <h6 class="fw-bold mb-3">Career Preferences</h6>
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label small fw-semibold text-secondary">Target Job Roles</label>
+                                <div class="view-mode fw-semibold">Senior Frontend Engineer, Lead UI Engineer</div>
+                                <input type="text" class="form-control edit-mode" value="Senior Frontend Engineer, Lead UI Engineer">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label small fw-semibold text-secondary">Expected Salary Range</label>
+                                <div class="view-mode fw-semibold">$140,000 - $170,000 / year</div>
+                                <input type="text" class="form-control edit-mode" value="$140,000 - $170,000 / year">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </main>
+    </div>
+
+    <!-- Bootstrap 5 JS Bundle -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/bootstrap.bundle.min.js"></script>
+    <script>
+        lucide.createIcons();
+
+        let isEditing = false;
+        function toggleEditMode(forceState) {
+            isEditing = forceState !== undefined ? forceState : !isEditing;
+            const body = document.body;
+            const btnText = document.getElementById('edit-btn-text');
+            const editBtn = document.getElementById('btn-toggle-edit');
+
+            if (isEditing) {
+                body.classList.add('is-editing');
+                btnText.innerText = 'Save Changes';
+                editBtn.classList.remove('btn-primary');
+                editBtn.classList.add('btn-success');
+                editBtn.style.backgroundColor = 'var(--success)';
+            } else {
+                saveInlineForm();
+                body.classList.remove('is-editing');
+                btnText.innerText = 'Edit Profile';
+                editBtn.classList.remove('btn-success');
+                editBtn.classList.add('btn-primary');
+                editBtn.style.backgroundColor = 'var(--primary)';
+            }
+        }
+
+        function saveInlineForm() {
+            const nameVal = document.getElementById('input-fullname').value;
+            const headVal = document.getElementById('input-headline').value;
+            const summaryVal = document.getElementById('input-summary').value;
+
+            document.getElementById('display-name').innerText = nameVal;
+            document.getElementById('topbar-name').innerText = nameVal;
+            document.getElementById('display-headline').innerHTML = `<i data-lucide="briefcase" class="w-4 h-4 text-primary d-inline"></i> ${headVal}`;
+            document.getElementById('display-summary').innerText = summaryVal;
+            lucide.createIcons();
+        }
+
+        function handleAvatarChange(e) {
+            const file = e.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(evt) {
+                    document.getElementById('profile-avatar-img').src = evt.target.result;
+                    document.getElementById('topbar-avatar').src = evt.target.result;
+                }
+                reader.readAsDataURL(file);
+            }
+        }
+
+        function deleteItem(id) {
+            if (confirm("Remove entry?")) {
+                document.getElementById(id).remove();
+            }
+        }
+
+        function toggleSidebar() {
+            document.getElementById('sidebar').classList.toggle('show');
+        }
+    </script>
+</body>
+</html>

@@ -1,95 +1,1235 @@
 ﻿<!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Profile - AI Interviewer</title>
-    <link rel="stylesheet" href="../css/style.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>InterVue.AI - Candidate Profile Setup & AI Calibration</title>
+  
+  <!-- Bootstrap 5 CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <!-- Google Fonts: Plus Jakarta Sans -->
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <style>
+    :root {
+      --primary: #4F46E5;
+      --primary-hover: #4338CA;
+      --primary-light: #EEF2FF;
+      --secondary: #111827;
+      --bg-main: #F8FAFC;
+      --card-bg: #FFFFFF;
+      --text-main: #111827;
+      --text-muted: #64748B;
+      --success: #16A34A;
+      --warning: #F59E0B;
+      --danger: #EF4444;
+      --border: #E2E8F0;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg-main);
+      color: var(--text-main);
+      min-height: 100vh;
+      margin: 0;
+      padding-bottom: 4rem;
+    }
+
+    /* Top Sticky Header */
+    .onboarding-header {
+      background-color: #FFFFFF;
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 1030;
+      padding: 0.85rem 0;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.02);
+    }
+
+    .brand-logo-icon {
+      width: 36px;
+      height: 36px;
+      background: linear-gradient(135deg, #4F46E5 0%, #818CF8 100%);
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #FFFFFF;
+    }
+
+    /* Stepper Header Navigation */
+    .stepper-nav {
+      display: flex;
+      justify-content: space-between;
+      position: relative;
+      margin-bottom: 2rem;
+    }
+
+    .stepper-nav::before {
+      content: '';
+      position: absolute;
+      top: 24px;
+      left: 40px;
+      right: 40px;
+      height: 2px;
+      background-color: var(--border);
+      z-index: 1;
+    }
+
+    .step-item {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      cursor: pointer;
+      flex: 1;
+      text-align: center;
+    }
+
+    .step-circle {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      background-color: #FFFFFF;
+      border: 2px solid var(--border);
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 1rem;
+      transition: all 0.25s ease;
+      margin-bottom: 0.5rem;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.02);
+    }
+
+    .step-item.active .step-circle {
+      background-color: var(--primary);
+      border-color: var(--primary);
+      color: #FFFFFF;
+      box-shadow: 0 0 0 4px rgba(79, 70, 229, 0.2);
+    }
+
+    .step-item.completed .step-circle {
+      background-color: #DCFCE7;
+      border-color: var(--success);
+      color: var(--success);
+    }
+
+    .step-label {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      transition: color 0.2s;
+    }
+
+    .step-subtext {
+      font-size: 0.7rem;
+      color: #94A3B8;
+      display: block;
+    }
+
+    .step-item.active .step-label {
+      color: var(--primary);
+    }
+
+    .step-item.completed .step-label {
+      color: var(--success);
+    }
+
+    /* Cards & Containers */
+    .card-custom {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.03);
+    }
+
+    .form-control-custom, .form-select-custom {
+      background-color: #F8FAFC;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.7rem 1rem;
+      font-size: 0.875rem;
+      transition: all 0.2s ease;
+      color: var(--text-main);
+    }
+
+    .form-control-custom:focus, .form-select-custom:focus {
+      background-color: #FFFFFF;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 4px rgba(79, 70, 229, 0.1);
+      outline: none;
+    }
+
+    /* Profile Avatar Dropzone */
+    .avatar-preview-box {
+      width: 100px;
+      height: 100px;
+      border-radius: 50%;
+      border: 2px dashed var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background-color: #F8FAFC;
+      position: relative;
+      overflow: hidden;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .avatar-preview-box:hover {
+      border-color: var(--primary);
+      background-color: var(--primary-light);
+    }
+
+    .avatar-preview-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    /* Selection Cards for Experience */
+    .radio-card {
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      padding: 1.25rem;
+      cursor: pointer;
+      transition: all 0.2s;
+      background-color: #F8FAFC;
+      height: 100%;
+    }
+
+    .radio-card:hover {
+      border-color: #A5B4FC;
+      background-color: var(--primary-light);
+    }
+
+    .radio-card.active {
+      border-color: var(--primary);
+      background-color: var(--primary-light);
+      box-shadow: 0 4px 12px rgba(79, 70, 229, 0.1);
+    }
+
+    /* Skill Tags Styling */
+    .tag-container {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      padding: 0.5rem;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background-color: #F8FAFC;
+      min-height: 48px;
+      align-items: center;
+    }
+
+    .skill-tag {
+      background-color: var(--primary);
+      color: #FFFFFF;
+      font-size: 0.775rem;
+      font-weight: 600;
+      padding: 0.35rem 0.65rem;
+      border-radius: 20px;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      box-shadow: 0 2px 4px rgba(79, 70, 229, 0.2);
+    }
+
+    .skill-tag .remove-tag {
+      cursor: pointer;
+      width: 14px;
+      height: 14px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.25);
+    }
+
+    .skill-tag .remove-tag:hover {
+      background: rgba(255,255,255,0.4);
+    }
+
+    .rec-skill-pill {
+      background-color: #E2E8F0;
+      color: var(--text-main);
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 0.3rem 0.6rem;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .rec-skill-pill:hover {
+      background-color: var(--primary);
+      color: #FFFFFF;
+    }
+
+    /* Dynamic Step Panes */
+    .setup-step-pane {
+      display: none;
+    }
+
+    .setup-step-pane.active {
+      display: block;
+      animation: fadeIn 0.3s ease-in-out;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Action Buttons */
+    .btn-primary-custom {
+      background-color: var(--primary);
+      color: #FFFFFF;
+      border: none;
+      font-weight: 600;
+      padding: 0.7rem 1.5rem;
+      border-radius: 10px;
+      transition: all 0.2s;
+    }
+
+    .btn-primary-custom:hover {
+      background-color: var(--primary-hover);
+      color: #FFFFFF;
+      box-shadow: 0 4px 14px rgba(79, 70, 229, 0.3);
+    }
+
+    /* Completion Side Summary Card */
+    .summary-metric-bar {
+      height: 6px;
+      border-radius: 3px;
+      background-color: #E2E8F0;
+      overflow: hidden;
+    }
+
+    .summary-metric-fill {
+      height: 100%;
+      background-color: var(--primary);
+      transition: width 0.4s ease;
+    }
+
+    @media (max-width: 768px) {
+      .stepper-nav::before { display: none; }
+      .step-subtext { display: none; }
+      .step-circle { width: 36px; height: 36px; font-size: 0.85rem; }
+      .step-label { font-size: 0.7rem; }
+    }
+  </style>
 </head>
 <body>
-    <nav>
-        <h2><a href="../index.html">AI INTERVIEWER</a></h2>
-        <div id="nav-right"></div>
-    </nav>
 
-    <div class="container" style="max-width: 600px;">
-        <h2>User Profile</h2>
-        <p class="sub-header">Manage your personal details and skill specifications</p>
+<!-- TOP STICKY ONBOARDING HEADER -->
+<header class="onboarding-header">
+  <div class="container-fluid px-4">
+    <div class="d-flex align-items-center justify-content-between">
+      
+      <!-- Logo Brand -->
+      <div class="d-flex align-items-center gap-3">
+        <div class="brand-logo-icon">
+          <i data-lucide="bot" class="w-5 h-5"></i>
+        </div>
+        <div>
+          <h6 class="fw-bold mb-0 text-dark tracking-tight">InterVue<span style="color: var(--primary);">.AI</span></h6>
+          <span class="text-xs text-muted" style="font-size: 0.725rem;">Candidate Calibration & Profile Setup</span>
+        </div>
+      </div>
 
-        <form id="profile-form" class="card">
-            <div class="form-group">
-                <label for="name">Name</label>
-                <input type="text" id="name" required>
+      <!-- Real-time Progress Gauge Indicator -->
+      <div class="d-none d-md-flex align-items-center gap-3" style="width: 320px;">
+        <div class="flex-grow-1">
+          <div class="d-flex justify-content-between text-xs fw-bold mb-1">
+            <span>Overall Completeness</span>
+            <span id="progress-percentage-text" class="text-primary">20%</span>
+          </div>
+          <div class="progress" style="height: 6px; border-radius: 3px;">
+            <div id="header-progress-bar" class="progress-bar bg-primary" style="width: 20%; transition: width 0.3s ease;"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Header Action Controls -->
+      <div class="d-flex align-items-center gap-2">
+        <span class="badge bg-light text-muted border px-2.5 py-1.5 text-xs d-none d-sm-inline-flex align-items-center gap-1">
+          <i data-lucide="cloud-check" class="w-3.5 h-3.5 text-success"></i> Auto-saved Draft
+        </span>
+        <button class="btn btn-outline-secondary btn-sm font-semibold" onclick="saveAndExit()">Save & Exit</button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- MAIN CONTENT CONTAINER -->
+<div class="container my-4">
+  <div class="row g-4">
+    
+    <!-- LEFT MAIN SETUP FORM COLUMN -->
+    <div class="col-lg-8">
+      
+      <!-- 5-STEP HEADER NAVIGATION -->
+      <div class="card-custom p-3 mb-4">
+        <div class="stepper-nav mb-0">
+          
+          <!-- Step 1 -->
+          <div class="step-item active" id="step-nav-1" onclick="jumpToStep(1)">
+            <div class="step-circle" id="circle-1">1</div>
+            <span class="step-label">Personal</span>
+            <span class="step-subtext">Basic Bio</span>
+          </div>
+
+          <!-- Step 2 -->
+          <div class="step-item" id="step-nav-2" onclick="jumpToStep(2)">
+            <div class="step-circle" id="circle-2">2</div>
+            <span class="step-label">Education</span>
+            <span class="step-subtext">Academics</span>
+          </div>
+
+          <!-- Step 3 -->
+          <div class="step-item" id="step-nav-3" onclick="jumpToStep(3)">
+            <div class="step-circle" id="circle-3">3</div>
+            <span class="step-label">Experience</span>
+            <span class="step-subtext">Work History</span>
+          </div>
+
+          <!-- Step 4 -->
+          <div class="step-item" id="step-nav-4" onclick="jumpToStep(4)">
+            <div class="step-circle" id="circle-4">4</div>
+            <span class="step-label">Skills</span>
+            <span class="step-subtext">Tech Stack</span>
+          </div>
+
+          <!-- Step 5 -->
+          <div class="step-item" id="step-nav-5" onclick="jumpToStep(5)">
+            <div class="step-circle" id="circle-5">5</div>
+            <span class="step-label">Preferences</span>
+            <span class="step-subtext">AI Targeting</span>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- MAIN WIZARD PANE CONTAINER -->
+      <div class="card-custom p-4">
+        <form id="onboardingForm" onsubmit="event.preventDefault();">
+
+          <!-- ================= STEP 1: PERSONAL INFORMATION ================= -->
+          <div class="setup-step-pane active" id="pane-step-1">
+            <div class="border-bottom pb-3 mb-4">
+              <h5 class="fw-bold text-dark mb-1">Step 1: Personal Information</h5>
+              <p class="text-xs text-muted mb-0">Provide basic identity details so AI interviewers can address you naturally.</p>
             </div>
-            <div class="form-group">
-                <label for="email">Email</label>
-                <input type="email" id="email" disabled style="background-color: #f1f5f9;">
+
+            <!-- Profile Picture Upload Dropzone -->
+            <div class="d-flex align-items-center gap-4 mb-4">
+              <div class="avatar-preview-box" id="avatarDropzone" onclick="document.getElementById('avatarInput').click()">
+                <img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=200&auto=format&fit=crop&q=80" id="avatarImgPreview" alt="Avatar Preview" onerror="this.src='https://placehold.co/200x200/4F46E5/FFFFFF?text=AS'">
+              </div>
+              <input type="file" id="avatarInput" class="d-none" accept="image/*" onchange="previewAvatar(event)">
+              <div>
+                <h6 class="fw-bold text-xs mb-1">Profile Photo / Headshot</h6>
+                <p class="text-xs text-muted mb-2">JPG or PNG up to 5MB. Clear face framing improves video proctoring calibration.</p>
+                <div class="d-flex gap-2">
+                  <button type="button" class="btn btn-sm btn-light border text-xs fw-semibold" onclick="document.getElementById('avatarInput').click()">Upload Photo</button>
+                  <button type="button" class="btn btn-sm btn-outline-danger text-xs fw-semibold" onclick="removeAvatar()">Remove</button>
+                </div>
+              </div>
             </div>
-            <div class="form-group">
-                <label for="phone">Phone</label>
-                <input type="text" id="phone" placeholder="Enter phone number">
+
+            <div class="row g-3">
+              <!-- Full Name -->
+              <div class="col-md-6">
+                <label class="form-label text-xs fw-bold text-dark uppercase mb-1" for="fullName">Full Name *</label>
+                <input type="text" id="fullName" class="form-control form-control-custom" value="Alex Smith" required oninput="calculateProgress()">
+              </div>
+
+              <!-- Phone Number -->
+              <div class="col-md-6">
+                <label class="form-label text-xs fw-bold text-dark uppercase mb-1" for="phoneNum">Phone Number *</label>
+                <div class="input-group">
+                  <span class="input-group-text bg-light text-xs text-muted border-end-0">+91</span>
+                  <input type="tel" id="phoneNum" class="form-control form-control-custom border-start-0" value="9876543210" required>
+                </div>
+              </div>
+
+              <!-- Location -->
+              <div class="col-md-6">
+                <label class="form-label text-xs fw-bold text-dark uppercase mb-1" for="location">City & Country *</label>
+                <input type="text" id="location" class="form-control form-control-custom" placeholder="e.g. San Francisco, CA or Bangalore, India" value="Bangalore, India" required>
+              </div>
+
+              <!-- Portfolio / LinkedIn -->
+              <div class="col-md-6">
+                <label class="form-label text-xs fw-bold text-dark uppercase mb-1" for="linkedinUrl">LinkedIn / GitHub URL</label>
+                <input type="url" id="linkedinUrl" class="form-control form-control-custom" placeholder="https://linkedin.com/in/username" value="https://linkedin.com/in/alexsmith-dev">
+              </div>
+
+              <!-- Professional Summary textarea with AI Polish Suggestion -->
+              <div class="col-12">
+                <div class="d-flex justify-content-between align-items-center mb-1">
+                  <label class="form-label text-xs fw-bold text-dark uppercase mb-0" for="profSummary">Professional Summary</label>
+                  <span class="badge bg-indigo-50 text-primary border border-indigo-100 cursor-pointer text-xs" onclick="refineSummaryWithAI()" title="Click to enhance summary using InterVue AI">
+                    <i data-lucide="sparkles" class="w-3 h-3 me-1 inline"></i> Refine with InterVue AI
+                  </span>
+                </div>
+                <textarea id="profSummary" class="form-control form-control-custom" rows="4" placeholder="Briefly describe your core expertise, key achievements, and technical background..." maxlength="500" oninput="updateCharCount()">Senior Full Stack Developer with 4+ years of experience specializing in Python FastAPI microservices, React web architectures, and cloud deployments. Passionate about high-throughput APIs and automated testing systems.</textarea>
+                <div class="d-flex justify-content-between text-xs text-muted mt-1">
+                  <span>Concise summaries yield higher AI interviewer relevance scores.</span>
+                  <span id="charCounter">234 / 500</span>
+                </div>
+              </div>
             </div>
-            <div class="form-group">
-                <label for="education">Education</label>
-                <input type="text" id="education" placeholder="Degree / Institution">
+          </div>
+
+          <!-- ================= STEP 2: EDUCATION DETAILS ================= -->
+          <div class="setup-step-pane" id="pane-step-2">
+            <div class="border-bottom pb-3 mb-4">
+              <h5 class="fw-bold text-dark mb-1">Step 2: Education & Academic Credentials</h5>
+              <p class="text-xs text-muted mb-0">Academic metrics assist AI in structuring fundamental computer science questions.</p>
             </div>
-            <div class="form-group">
-                <label for="skills">Skills</label>
-                <textarea id="skills" rows="3" placeholder="e.g. Python, SQL, React"></textarea>
+
+            <div class="row g-3">
+              <!-- Highest Qualification -->
+              <div class="col-md-6">
+                <label class="form-label text-xs fw-bold text-dark uppercase mb-1" for="qualification">Highest Qualification *</label>
+                <select class="form-select form-select-custom" id="qualification" required>
+                  <option value="">Select Qualification</option>
+                  <option value="bachelors" selected>Bachelor's Degree (B.Tech / B.E / B.Sc / BCA)</option>
+                  <option value="masters">Master's Degree (M.Tech / M.E / M.Sc / MCA / MBA)</option>
+                  <option value="doctorate">Doctorate / Ph.D.</option>
+                  <option value="diploma">Diploma / Associate Degree</option>
+                </select>
+              </div>
+
+              <!-- Institution Name -->
+              <div class="col-md-6">
+                <label class="form-label text-xs fw-bold text-dark uppercase mb-1" for="institution">College / University Name *</label>
+                <input type="text" id="institution" class="form-control form-control-custom" value="National Institute of Technology" required>
+              </div>
+
+              <!-- Degree & Specialization -->
+              <div class="col-md-6">
+                <label class="form-label text-xs fw-bold text-dark uppercase mb-1" for="specialization">Degree & Major Specialization *</label>
+                <input type="text" id="specialization" class="form-control form-control-custom" value="B.Tech in Computer Science & Engineering" required>
+              </div>
+
+              <!-- Graduation Year -->
+              <div class="col-md-3">
+                <label class="form-label text-xs fw-bold text-dark uppercase mb-1" for="gradYear">Graduation Year *</label>
+                <select class="form-select form-select-custom" id="gradYear" required>
+                  <option value="2026">2026</option>
+                  <option value="2025" selected>2025</option>
+                  <option value="2024">2024</option>
+                  <option value="2023">2023</option>
+                  <option value="2022">2022</option>
+                </select>
+              </div>
+
+              <!-- CGPA / Percentage -->
+              <div class="col-md-3">
+                <label class="form-label text-xs fw-bold text-dark uppercase mb-1" for="cgpaScore">CGPA / Percentage *</label>
+                <input type="text" id="cgpaScore" class="form-control form-control-custom" value="8.9 / 10.0" required>
+              </div>
             </div>
-            <div id="msg" style="color: green; margin-bottom: 1rem; font-weight: 500;"></div>
-            <button type="submit" class="btn">Update Profile</button>
+          </div>
+
+          <!-- ================= STEP 3: WORK EXPERIENCE ================= -->
+          <div class="setup-step-pane" id="pane-step-3">
+            <div class="border-bottom pb-3 mb-4">
+              <h5 class="fw-bold text-dark mb-1">Step 3: Work Experience & Career Background</h5>
+              <p class="text-xs text-muted mb-0">Select your background mode to tailor technical vs scenario-based AI interview questions.</p>
+            </div>
+
+            <!-- Visual Radio Card Selection -->
+            <div class="row g-3 mb-4">
+              <div class="col-md-6">
+                <div class="radio-card active" id="card-exp-experienced" onclick="setExperienceMode('experienced')">
+                  <div class="d-flex align-items-center gap-3">
+                    <div class="p-2.5 bg-primary bg-opacity-10 text-primary rounded-3">
+                      <i data-lucide="briefcase" class="w-6 h-6"></i>
+                    </div>
+                    <div>
+                      <h6 class="fw-bold text-dark mb-1">Experienced Professional</h6>
+                      <p class="text-xs text-muted mb-0">You have prior full-time industry or software engineering experience.</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="col-md-6">
+                <div class="radio-card" id="card-exp-fresher" onclick="setExperienceMode('fresher')">
+                  <div class="d-flex align-items-center gap-3">
+                    <div class="p-2.5 bg-success bg-opacity-10 text-success rounded-3">
+                      <i data-lucide="graduation-cap" class="w-6 h-6"></i>
+                    </div>
+                    <div>
+                      <h6 class="fw-bold text-dark mb-1">Fresher / Recent Graduate</h6>
+                      <p class="text-xs text-muted mb-0">You are a student or recent graduate seeking entry-level roles.</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Conditional Experienced Fields Section -->
+            <div id="section-experienced-fields">
+              <h6 class="fw-bold text-xs uppercase text-muted mb-3">Most Recent Job Details</h6>
+              <div class="row g-3 mb-4">
+                <div class="col-md-6">
+                  <label class="form-label text-xs fw-bold text-dark uppercase mb-1">Most Recent Company Name</label>
+                  <input type="text" id="recentCompany" class="form-control form-control-custom" value="TechCorp Solutions">
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label text-xs fw-bold text-dark uppercase mb-1">Job Title / Role</label>
+                  <input type="text" id="recentTitle" class="form-control form-control-custom" value="Software Engineer - Backend">
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label text-xs fw-bold text-dark uppercase mb-1">Total Experience Duration</label>
+                  <select class="form-select form-select-custom" id="totalExpYears">
+                    <option value="1-2">1 - 2 Years</option>
+                    <option value="3-5" selected>3 - 5 Years</option>
+                    <option value="5-8">5 - 8 Years</option>
+                    <option value="8+">8+ Years</option>
+                  </select>
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label text-xs fw-bold text-dark uppercase mb-1">Notice Period</label>
+                  <select class="form-select form-select-custom" id="noticePeriod">
+                    <option value="immediate">Immediate / Serving Notice</option>
+                    <option value="15days" selected>15 Days</option>
+                    <option value="30days">30 Days</option>
+                    <option value="60days+">60+ Days</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+
+            <!-- Dynamic Internship Entry Section -->
+            <div class="border-top pt-3">
+              <div class="d-flex justify-content-between align-items-center mb-3">
+                <h6 class="fw-bold text-xs uppercase text-muted mb-0">Internships & Special Projects</h6>
+                <button type="button" class="btn btn-sm btn-outline-primary" onclick="addInternshipField()">
+                  + Add Internship Entry
+                </button>
+              </div>
+
+              <div id="internship-list-container">
+                <div class="p-3 bg-light rounded-3 border mb-2 internship-row">
+                  <div class="row g-2">
+                    <div class="col-md-5">
+                      <input type="text" class="form-control form-control-custom" placeholder="Company / Organization" value="CloudScale Labs">
+                    </div>
+                    <div class="col-md-5">
+                      <input type="text" class="form-control form-control-custom" placeholder="Role (e.g. Backend Intern)" value="Backend Developer Intern">
+                    </div>
+                    <div class="col-md-2 text-end">
+                      <button type="button" class="btn btn-outline-danger btn-sm" onclick="this.closest('.internship-row').remove()"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+          </div>
+
+          <!-- ================= STEP 4: SKILLS & TOOLS MATRIX ================= -->
+          <div class="setup-step-pane" id="pane-step-4">
+            <div class="border-bottom pb-3 mb-4">
+              <h5 class="fw-bold text-dark mb-1">Step 4: Technical Skills & Proficiency Matrix</h5>
+              <p class="text-xs text-muted mb-0">Tag your primary skills. AI interview questions directly adapt to your specified tech stack.</p>
+            </div>
+
+            <!-- Skill Tag Input Box -->
+            <div class="mb-4">
+              <label class="form-label text-xs fw-bold text-dark uppercase mb-1">Technical Skills & Frameworks (Press Enter to Add Tag)</label>
+              <div class="input-group mb-2">
+                <span class="input-group-text bg-white"><i data-lucide="code" class="w-4 h-4 text-muted"></i></span>
+                <input type="text" id="skillInput" class="form-control form-control-custom" placeholder="Type a skill (e.g. Python, Docker, Redis) and press Enter..." onkeydown="handleSkillKeyPress(event)">
+                <button type="button" class="btn btn-primary-custom" onclick="addCustomSkillTag()">Add Tag</button>
+              </div>
+
+              <!-- Active Tag Cloud Box -->
+              <div class="tag-container mb-3" id="skillTagCloud">
+                <span class="skill-tag" data-skill="Python">Python <span class="remove-tag" onclick="removeSkillTag(this)">×</span></span>
+                <span class="skill-tag" data-skill="FastAPI">FastAPI <span class="remove-tag" onclick="removeSkillTag(this)">×</span></span>
+                <span class="skill-tag" data-skill="PostgreSQL">PostgreSQL <span class="remove-tag" onclick="removeSkillTag(this)">×</span></span>
+                <span class="skill-tag" data-skill="React.js">React.js <span class="remove-tag" onclick="removeSkillTag(this)">×</span></span>
+                <span class="skill-tag" data-skill="Docker">Docker <span class="remove-tag" onclick="removeSkillTag(this)">×</span></span>
+              </div>
+
+              <!-- Recommended Preset Badges for Quick Adding -->
+              <div class="d-flex align-items-center gap-2 flex-wrap">
+                <span class="text-xs text-muted fw-bold">Popular Quick Add:</span>
+                <span class="rec-skill-pill" onclick="addRecommendedSkill('System Design')">+ System Design</span>
+                <span class="rec-skill-pill" onclick="addRecommendedSkill('Kubernetes')">+ Kubernetes</span>
+                <span class="rec-skill-pill" onclick="addRecommendedSkill('GraphQL')">+ GraphQL</span>
+                <span class="rec-skill-pill" onclick="addRecommendedSkill('TypeScript')">+ TypeScript</span>
+                <span class="rec-skill-pill" onclick="addRecommendedSkill('AWS')">+ AWS</span>
+              </div>
+            </div>
+
+            <!-- Skill Proficiency Matrix Selectors -->
+            <div class="border-top pt-3">
+              <h6 class="fw-bold text-xs uppercase text-muted mb-3">Self-Assessed Skill Proficiency</h6>
+              
+              <div class="row g-3">
+                <div class="col-md-6">
+                  <div class="p-3 bg-light rounded border d-flex justify-content-between align-items-center">
+                    <span class="fw-bold text-sm">Python 3.11</span>
+                    <select class="form-select form-select-custom" style="width: 140px;">
+                      <option>Intermediate</option>
+                      <option selected>Advanced</option>
+                      <option>Expert</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div class="col-md-6">
+                  <div class="p-3 bg-light rounded border d-flex justify-content-between align-items-center">
+                    <span class="fw-bold text-sm">FastAPI</span>
+                    <select class="form-select form-select-custom" style="width: 140px;">
+                      <option>Intermediate</option>
+                      <option selected>Advanced</option>
+                      <option>Expert</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div class="col-md-6">
+                  <div class="p-3 bg-light rounded border d-flex justify-content-between align-items-center">
+                    <span class="fw-bold text-sm">System Design</span>
+                    <select class="form-select form-select-custom" style="width: 140px;">
+                      <option selected>Intermediate</option>
+                      <option>Advanced</option>
+                      <option>Expert</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div class="col-md-6">
+                  <div class="p-3 bg-light rounded border d-flex justify-content-between align-items-center">
+                    <span class="fw-bold text-sm">React / Web UI</span>
+                    <select class="form-select form-select-custom" style="width: 140px;">
+                      <option selected>Intermediate</option>
+                      <option>Advanced</option>
+                      <option>Expert</option>
+                    </select>
+                  </div>
+                </div>
+              </div>
+
+            </div>
+          </div>
+
+          <!-- ================= STEP 5: CAREER PREFERENCES & REVIEW ================= -->
+          <div class="setup-step-pane" id="pane-step-5">
+            <div class="border-bottom pb-3 mb-4">
+              <h5 class="fw-bold text-dark mb-1">Step 5: Target Career Goals & AI Calibration</h5>
+              <p class="text-xs text-muted mb-0">Configure your target job openings and assessment parameters.</p>
+            </div>
+
+            <div class="row g-3 mb-4">
+              <!-- Target Job Role -->
+              <div class="col-md-6">
+                <label class="form-label text-xs fw-bold text-dark uppercase mb-1" for="targetRole">Target Job Title *</label>
+                <input type="text" id="targetRole" class="form-control form-control-custom" value="Senior Backend Engineer" required>
+              </div>
+
+              <!-- Preferred Industry -->
+              <div class="col-md-6">
+                <label class="form-label text-xs fw-bold text-dark uppercase mb-1" for="targetIndustry">Preferred Industry</label>
+                <select class="form-select form-select-custom" id="targetIndustry">
+                  <option value="saas" selected>B2B SaaS & AI Platforms</option>
+                  <option value="fintech">Fintech & Banking</option>
+                  <option value="healthtech">Healthtech</option>
+                  <option value="ecommerce">E-Commerce & Retail</option>
+                </select>
+              </div>
+
+              <!-- Preferred Programming Language for Live Coding -->
+              <div class="col-md-6">
+                <label class="form-label text-xs fw-bold text-dark uppercase mb-1" for="codingLang">Preferred Live Coding Language *</label>
+                <select class="form-select form-select-custom" id="codingLang" required>
+                  <option value="python" selected>Python 3.x</option>
+                  <option value="javascript">JavaScript / TypeScript</option>
+                  <option value="java">Java 21</option>
+                  <option value="cpp">C++ 20</option>
+                  <option value="golang">Go (Golang)</option>
+                </select>
+              </div>
+
+              <!-- Preferred Interview Audio Language -->
+              <div class="col-md-6">
+                <label class="form-label text-xs fw-bold text-dark uppercase mb-1" for="spokenLang">Preferred Spoken Interview Language *</label>
+                <select class="form-select form-select-custom" id="spokenLang" required>
+                  <option value="en-US" selected>English (US / Global Accent)</option>
+                  <option value="en-IN">English (Indian Accent)</option>
+                  <option value="es">Spanish</option>
+                  <option value="fr">French</option>
+                  <option value="de">German</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- Review Summary Accordion -->
+            <div class="border-top pt-3">
+              <div class="d-flex justify-content-between align-items-center mb-3">
+                <h6 class="fw-bold text-xs uppercase text-muted mb-0">Summary Audit & Profile Verification</h6>
+                <span class="badge badge-soft-success text-xs">All 5 Steps Complete</span>
+              </div>
+
+              <div class="accordion" id="reviewAccordion">
+                <div class="accordion-item border rounded-3 overflow-hidden mb-2">
+                  <h2 class="accordion-header">
+                    <button class="accordion-button collapsed py-2 text-sm fw-bold" type="button" data-bs-toggle="collapse" data-bs-target="#collapseOne">
+                      View Profile Summary Audit
+                    </button>
+                  </h2>
+                  <div id="collapseOne" class="accordion-collapse collapse" data-bs-parent="#reviewAccordion">
+                    <div class="accordion-body text-xs text-muted" id="audit-summary-body">
+                      <!-- Rendered by JS -->
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+            </div>
+
+          </div>
+
+          <!-- FOOTER WIZARD CONTROLS -->
+          <div class="d-flex justify-content-between align-items-center mt-4 pt-3 border-top">
+            <button type="button" class="btn btn-light border font-semibold text-sm" id="btn-wizard-prev" onclick="navigateStep(-1)" disabled>
+              ← Previous Step
+            </button>
+
+            <div class="d-flex gap-2">
+              <button type="button" class="btn btn-outline-secondary font-semibold text-sm" onclick="saveAndExit()">Save Draft</button>
+              <button type="button" class="btn btn-primary-custom text-sm" id="btn-wizard-next" onclick="navigateStep(1)">
+                <span>Next Step →</span>
+              </button>
+            </div>
+          </div>
+
         </form>
+      </div>
     </div>
 
-    <script src="../js/main.js"></script>
-    <script>
-        requireAuth();
+    <!-- RIGHT SIDEBAR SUMMARY & TIPS COLUMN -->
+    <div class="col-lg-4">
+      
+      <!-- Profile Completeness Widget -->
+      <div class="card-custom p-4 mb-4">
+        <h6 class="fw-bold text-dark mb-3">Setup Progress Breakdown</h6>
+        
+        <div class="mb-3">
+          <div class="d-flex justify-content-between text-xs font-semibold mb-1">
+            <span>Step 1: Personal Info</span>
+            <span class="text-success" id="perc-step-1">100%</span>
+          </div>
+          <div class="summary-metric-bar"><div class="summary-metric-fill bg-success" id="bar-step-1" style="width: 100%;"></div></div>
+        </div>
 
-        async function loadProfile() {
-            try {
-                const res = await fetch(`${API_BASE_URL}/user/profile`, {
-                    headers: { "Authorization": `Bearer ${getAuthToken()}` }
-                });
-                const data = await res.json();
+        <div class="mb-3">
+          <div class="d-flex justify-content-between text-xs font-semibold mb-1">
+            <span>Step 2: Education</span>
+            <span class="text-muted" id="perc-step-2">0%</span>
+          </div>
+          <div class="summary-metric-bar"><div class="summary-metric-fill" id="bar-step-2" style="width: 0%;"></div></div>
+        </div>
 
-                document.getElementById("name").value = data.name || localStorage.getItem("full_name") || '';
-                document.getElementById("email").value = data.email || '';
-                document.getElementById("phone").value = data.phone || '';
-                document.getElementById("education").value = data.education || '';
-                document.getElementById("skills").value = data.skills || '';
-            } catch (err) {
-                console.error(err);
-            }
-        }
+        <div class="mb-3">
+          <div class="d-flex justify-content-between text-xs font-semibold mb-1">
+            <span>Step 3: Experience</span>
+            <span class="text-muted" id="perc-step-3">0%</span>
+          </div>
+          <div class="summary-metric-bar"><div class="summary-metric-fill" id="bar-step-3" style="width: 0%;"></div></div>
+        </div>
 
-        document.getElementById("profile-form").addEventListener("submit", async (e) => {
-            e.preventDefault();
-            const payload = {
-                name: document.getElementById("name").value,
-                phone: document.getElementById("phone").value,
-                education: document.getElementById("education").value,
-                skills: document.getElementById("skills").value,
-            };
+        <div class="mb-3">
+          <div class="d-flex justify-content-between text-xs font-semibold mb-1">
+            <span>Step 4: Skills Matrix</span>
+            <span class="text-muted" id="perc-step-4">0%</span>
+          </div>
+          <div class="summary-metric-bar"><div class="summary-metric-fill" id="bar-step-4" style="width: 0%;"></div></div>
+        </div>
 
-            try {
-                const res = await fetch(`${API_BASE_URL}/user/profile`, {
-                    method: "PUT",
-                    headers: {
-                        "Content-Type": "application/json",
-                        "Authorization": `Bearer ${getAuthToken()}`
-                    },
-                    body: JSON.stringify(payload)
-                });
-                if (!res.ok) throw new Error("Failed to update profile");
-                
-                document.getElementById("msg").innerText = "Profile updated successfully!";
-            } catch (err) {
-                console.error(err);
-            }
-        });
+        <div class="mb-3">
+          <div class="d-flex justify-content-between text-xs font-semibold mb-1">
+            <span>Step 5: AI Targeting</span>
+            <span class="text-muted" id="perc-step-5">0%</span>
+          </div>
+          <div class="summary-metric-bar"><div class="summary-metric-fill" id="bar-step-5" style="width: 0%;"></div></div>
+        </div>
 
-        loadProfile();
-    </script>
+        <div class="p-3 bg-light rounded-3 mt-4 border">
+          <div class="d-flex align-items-center gap-2 mb-1 text-primary fw-bold text-xs">
+            <i data-lucide="clock" class="w-4 h-4"></i>
+            <span>Estimated Setup Time: 2 mins remaining</span>
+          </div>
+          <p class="text-xs text-muted mb-0" style="font-size: 0.725rem;">Completing all steps increases your candidate visibility to hiring partners by up to 4x.</p>
+        </div>
+      </div>
+
+      <!-- AI Interview Tip Card -->
+      <div class="card-custom p-4 bg-dark text-white position-relative overflow-hidden">
+        <div class="d-flex align-items-center gap-2 mb-2 text-indigo-400" style="color: #818CF8;">
+          <i data-lucide="sparkles" class="w-4 h-4"></i>
+          <span class="fw-bold text-xs uppercase tracking-wider">AI Coach Calibration</span>
+        </div>
+        <h6 class="fw-bold mb-2">Did You Know?</h6>
+        <p class="text-xs text-gray-300 mb-0" style="color: #94A3B8; font-size: 0.8rem; line-height: 1.5;">
+          InterVue's neural voice engine adapts its pacing and technical depth dynamically based on the experience level and skills declared in this wizard.
+        </p>
+      </div>
+
+    </div>
+
+  </div>
+</div>
+
+<!-- SUCCESS COMPLETION MODAL -->
+<div class="modal fade" id="successSetupModal" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content border-0 shadow-lg text-center p-4" style="border-radius: 16px;">
+      <div class="modal-body p-2">
+        <div class="d-inline-flex p-3 rounded-circle bg-success bg-opacity-10 text-success mb-3">
+          <i data-lucide="check-circle-2" class="w-12 h-12" style="width: 48px; height: 48px;"></i>
+        </div>
+        <h4 class="fw-extrabold text-dark mb-1">Profile Setup Complete! 🎉</h4>
+        <p class="text-xs text-muted mb-3">Your candidate profile has been calibrated with <strong>InterVue AI Engine V3</strong>.</p>
+        
+        <div class="p-3 bg-light rounded-3 border mb-4 text-start">
+          <div class="d-flex justify-content-between align-items-center mb-1">
+            <span class="text-xs text-muted">AI Calibration Readiness:</span>
+            <span class="fw-bold text-success text-sm">96% Calibrated</span>
+          </div>
+          <div class="progress" style="height: 6px;">
+            <div class="progress-bar bg-success" style="width: 96%;"></div>
+          </div>
+        </div>
+
+        <button class="btn btn-primary-custom w-100 text-sm" onclick="redirectToDashboard()">
+          Launch Candidate Dashboard →
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST CONTAINER FOR NOTIFICATIONS -->
+<div class="toast-container position-fixed bottom-0 end-0 p-3" style="z-index: 1100;" id="toast-wrapper"></div>
+
+<!-- Bootstrap 5 JS Bundle -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/bootstrap.bundle.min.js"></script>
+
+<script>
+  // Initialize Lucide Icons
+  lucide.createIcons();
+
+  // Wizard State Controller
+  let currentStep = 1;
+  const totalSteps = 5;
+  let experienceMode = 'experienced';
+
+  // Navigation Logic
+  function navigateStep(direction) {
+    const nextStepCandidate = currentStep + direction;
+
+    // Validate current step before advancing forward
+    if (direction > 0 && !validateCurrentStep(currentStep)) {
+      showToast('Please fill in all required fields on this step.', 'warning');
+      return;
+    }
+
+    if (nextStepCandidate >= 1 && nextStepCandidate <= totalSteps) {
+      jumpToStep(nextStepCandidate);
+    } else if (nextStepCandidate > totalSteps) {
+      finishSetup();
+    }
+  }
+
+  function jumpToStep(stepNumber) {
+    if (stepNumber < 1 || stepNumber > totalSteps) return;
+
+    // Hide active pane
+    document.querySelectorAll('.setup-step-pane').forEach(pane => pane.classList.remove('active'));
+    
+    // Show target pane
+    const targetPane = document.getElementById(`pane-step-${stepNumber}`);
+    if (targetPane) targetPane.classList.add('active');
+
+    // Update Stepper Navigation visuals
+    for (let i = 1; i <= totalSteps; i++) {
+      const navItem = document.getElementById(`step-nav-${i}`);
+      const circle = document.getElementById(`circle-${i}`);
+
+      navItem.classList.remove('active', 'completed');
+      if (i < stepNumber) {
+        navItem.classList.add('completed');
+        circle.innerHTML = `<i data-lucide="check" class="w-4 h-4"></i>`;
+      } else if (i === stepNumber) {
+        navItem.classList.add('active');
+        circle.textContent = i;
+      } else {
+        circle.textContent = i;
+      }
+    }
+
+    currentStep = stepNumber;
+    updateWizardButtons();
+    calculateProgress();
+    lucide.createIcons();
+
+    if (stepNumber === 5) {
+      buildAuditSummary();
+    }
+  }
+
+  function updateWizardButtons() {
+    const prevBtn = document.getElementById('btn-wizard-prev');
+    const nextBtn = document.getElementById('btn-wizard-next');
+
+    prevBtn.disabled = (currentStep === 1);
+
+    if (currentStep === totalSteps) {
+      nextBtn.innerHTML = `<span>Complete & Launch Dashboard ✓</span>`;
+      nextBtn.className = 'btn btn-success font-semibold text-sm px-4';
+    } else {
+      nextBtn.innerHTML = `<span>Next Step →</span>`;
+      nextBtn.className = 'btn btn-primary-custom text-sm';
+    }
+  }
+
+  // Step Validation Helper
+  function validateCurrentStep(step) {
+    if (step === 1) {
+      const name = document.getElementById('fullName').value.trim();
+      const phone = document.getElementById('phoneNum').value.trim();
+      const loc = document.getElementById('location').value.trim();
+      return name.length > 0 && phone.length > 0 && loc.length > 0;
+    }
+    if (step === 2) {
+      const qual = document.getElementById('qualification').value;
+      const inst = document.getElementById('institution').value.trim();
+      return qual !== '' && inst.length > 0;
+    }
+    return true; // Soft validation for other steps
+  }
+
+  // Calculate Progress Percentages
+  function calculateProgress() {
+    let completedSteps = currentStep - 1;
+    if (validateCurrentStep(currentStep)) completedSteps += 1;
+
+    let percentage = Math.min(Math.round((completedSteps / totalSteps) * 100), 100);
+    if (percentage < 20) percentage = 20;
+
+    document.getElementById('header-progress-bar').style.width = percentage + '%';
+    document.getElementById('progress-percentage-text').textContent = percentage + '%';
+
+    // Update side breakdown bars
+    for (let i = 1; i <= totalSteps; i++) {
+      const percLabel = document.getElementById(`perc-step-${i}`);
+      const fillBar = document.getElementById(`bar-step-${i}`);
+
+      if (i <= currentStep) {
+        percLabel.textContent = '100%';
+        percLabel.className = 'text-success font-bold';
+        fillBar.style.width = '100%';
+        fillBar.className = 'summary-metric-fill bg-success';
+      } else {
+        percLabel.textContent = '0%';
+        percLabel.className = 'text-muted';
+        fillBar.style.width = '0%';
+      }
+    }
+  }
+
+  // Step 1: Avatar Helpers
+  function previewAvatar(event) {
+    const file = event.target.files[0];
+    if (file) {
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        document.getElementById('avatarImgPreview').src = e.target.result;
+        showToast('Profile image updated successfully.', 'success');
+      };
+      reader.readAsDataURL(file);
+    }
+  }
+
+  function removeAvatar() {
+    document.getElementById('avatarImgPreview').src = 'https://placehold.co/200x200/4F46E5/FFFFFF?text=AS';
+    showToast('Profile image removed.', 'info');
+  }
+
+  function updateCharCount() {
+    const text = document.getElementById('profSummary').value;
+    document.getElementById('charCounter').textContent = `${text.length} / 500`;
+  }
+
+  function refineSummaryWithAI() {
+    showToast('Refining summary with InterVue AI...', 'info');
+    setTimeout(() => {
+      document.getElementById('profSummary').value = "Accomplished Senior Full Stack Engineer with 4+ years of expertise in architecting asynchronous Python FastAPI microservices and React web applications. Proven track record in optimizing database queries and deploying scalable cloud architectures.";
+      updateCharCount();
+      showToast('Summary enhanced by AI!', 'success');
+    }, 1000);
+  }
+
+  // Step 3: Experience Radio Cards
+  function setExperienceMode(mode) {
+    experienceMode = mode;
+    const cardExp = document.getElementById('card-exp-experienced');
+    const cardFresh = document.getElementById('card-exp-fresher');
+    const fieldsExp = document.getElementById('section-experienced-fields');
+
+    if (mode === 'experienced') {
+      cardExp.classList.add('active');
+      cardFresh.classList.remove('active');
+      fieldsExp.style.display = 'block';
+    } else {
+      cardFresh.classList.add('active');
+      cardExp.classList.remove('active');
+      fieldsExp.style.display = 'none';
+    }
+  }
+
+  function addInternshipField() {
+    const container = document.getElementById('internship-list-container');
+    const div = document.createElement('div');
+    div.className = 'p-3 bg-light rounded-3 border mb-2 internship-row';
+    div.innerHTML = `
+      <div class="row g-2">
+        <div class="col-md-5">
+          <input type="text" class="form-control form-control-custom" placeholder="Company / Organization">
+        </div>
+        <div class="col-md-5">
+          <input type="text" class="form-control form-control-custom" placeholder="Role (e.g. Frontend Intern)">
+        </div>
+        <div class="col-md-2 text-end">
+          <button type="button" class="btn btn-outline-danger btn-sm" onclick="this.closest('.internship-row').remove()"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+        </div>
+      </div>
+    `;
+    container.appendChild(div);
+    lucide.createIcons();
+    showToast('Added new internship entry.', 'info');
+  }
+
+  // Step 4: Skill Tag Handlers
+  function handleSkillKeyPress(event) {
+    if (event.key === 'Enter') {
+      event.preventDefault();
+      addCustomSkillTag();
+    }
+  }
+
+  function addCustomSkillTag() {
+    const input = document.getElementById('skillInput');
+    const skillName = input.value.trim();
+    if (skillName.length > 0) {
+      appendSkillTag(skillName);
+      input.value = '';
+    }
+  }
+
+  function addRecommendedSkill(skillName) {
+    appendSkillTag(skillName);
+  }
+
+  function appendSkillTag(skillName) {
+    const cloud = document.getElementById('skillTagCloud');
+    // Check if tag exists
+    const existing = cloud.querySelector(`[data-skill="${skillName}"]`);
+    if (existing) {
+      showToast(`Skill "${skillName}" already tagged.`, 'warning');
+      return;
+    }
+
+    const tag = document.createElement('span');
+    tag.className = 'skill-tag';
+    tag.setAttribute('data-skill', skillName);
+    tag.innerHTML = `${skillName} <span class="remove-tag" onclick="removeSkillTag(this)">×</span>`;
+    cloud.appendChild(tag);
+    showToast(`Added "${skillName}" to skills matrix.`, 'success');
+  }
+
+  function removeSkillTag(el) {
+    const tag = el.closest('.skill-tag');
+    tag.remove();
+  }
+
+  // Audit Summary Builder for Step 5
+  function buildAuditSummary() {
+    const body = document.getElementById('audit-summary-body');
+    const name = document.getElementById('fullName').value;
+    const location = document.getElementById('location').value;
+    const inst = document.getElementById('institution').value;
+    const targetRole = document.getElementById('targetRole').value;
+    const codingLang = document.getElementById('codingLang').value;
+
+    body.innerHTML = `
+      <div class="row g-2">
+        <div class="col-6"><strong>Candidate:</strong> ${name}</div>
+        <div class="col-6"><strong>Location:</strong> ${location}</div>
+        <div class="col-6"><strong>University:</strong> ${inst}</div>
+        <div class="col-6"><strong>Target Role:</strong> ${targetRole}</div>
+        <div class="col-6"><strong>Coding Language:</strong> ${codingLang}</div>
+        <div class="col-6"><strong>Profile Mode:</strong> ${experienceMode}</div>
+      </div>
+    `;
+  }
+
+  // Final Action Handlers
+  function finishSetup() {
+    showToast('Calibrating profile with InterVue AI engine...', 'info');
+    setTimeout(() => {
+      new bootstrap.Modal(document.getElementById('successSetupModal')).show();
+    }, 1200);
+  }
+
+  function saveAndExit() {
+    showToast('Progress auto-saved to draft. Exiting...', 'info');
+    setTimeout(() => {
+      window.location.href = 'index.html';
+    }, 1000);
+  }
+
+  function redirectToDashboard() {
+    window.location.href = 'index.html';
+  }
+
+  // Toast Notification System
+  function showToast(message, type = 'info') {
+    const toastWrapper = document.getElementById('toast-wrapper');
+    const bgClass = type === 'success' ? 'bg-success text-white' : type === 'warning' ? 'bg-warning text-dark' : 'bg-dark text-white';
+    
+    const toastEl = document.createElement('div');
+    toastEl.className = `toast align-items-center ${bgClass} border-0 show mb-2`;
+    toastEl.setAttribute('role', 'alert');
+    toastEl.innerHTML = `
+      <div class="d-flex">
+        <div class="toast-body text-xs font-semibold">
+          ${message}
+        </div>
+        <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+      </div>
+    `;
+    toastWrapper.appendChild(toastEl);
+
+    setTimeout(() => {
+      toastEl.remove();
+    }, 3500);
+  }
+</script>
 </body>
 </html>

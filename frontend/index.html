@@ -18,22 +18,18 @@
             <p style="opacity: 0.85; margin-top: 0.5rem;">Welcome to your interview preparation space</p>
         </div>
 
-        <div class="grid-4" style="margin-bottom: 2rem;">
-            <div class="card" style="text-align: center; padding: 1.5rem;">
-                <p style="color: #64748b; font-size: 0.9rem; margin-bottom: 0.5rem;">Progress</p>
-                <h2 id="stat-progress" style="font-size: 2.2rem; color: #1e293b;">0</h2>
-            </div>
-            <div class="card" style="text-align: center; padding: 1.5rem;">
-                <p style="color: #64748b; font-size: 0.9rem; margin-bottom: 0.5rem;">Accuracy Rate</p>
-                <h2 id="stat-accuracy" style="font-size: 2.2rem; color: #1e293b;">0%</h2>
-            </div>
-            <div class="card" style="text-align: center; padding: 1.5rem;">
-                <p style="color: #64748b; font-size: 0.9rem; margin-bottom: 0.5rem;">Incorrect Answers</p>
-                <h2 id="stat-incorrect" style="font-size: 2.2rem; color: #1e293b;">0</h2>
-            </div>
+        <div class="grid-3" style="margin-bottom: 2rem;">
             <div class="card" style="text-align: center; padding: 1.5rem;">
                 <p style="color: #64748b; font-size: 0.9rem; margin-bottom: 0.5rem;">Tests Attempted</p>
                 <h2 id="stat-tests" style="font-size: 2.2rem; color: #1e293b;">0</h2>
+            </div>
+            <div class="card" style="text-align: center; padding: 1.5rem;">
+                <p style="color: #64748b; font-size: 0.9rem; margin-bottom: 0.5rem;">Average Score</p>
+                <h2 id="stat-accuracy" style="font-size: 2.2rem; color: #1e293b;">0%</h2>
+            </div>
+            <div class="card" style="text-align: center; padding: 1.5rem;">
+                <p style="color: #64748b; font-size: 0.9rem; margin-bottom: 0.5rem;">Profile Status</p>
+                <h2 style="font-size: 1.5rem; color: #22c55e; margin-top: 0.5rem;">Active</h2>
             </div>
         </div>
 
@@ -51,7 +47,7 @@
                     <h3 style="color: #1e3a8a; margin-bottom: 0.5rem;">View History</h3>
                     <p style="color: #64748b; font-size: 0.9rem; margin-bottom: 1.5rem;">Track previous test scores, question breakdown, and detailed evaluations.</p>
                 </div>
-                <button class="btn" style="background: #cbd5e1; color: #475569; cursor: not-allowed;" disabled>View History</button>
+                <a href="pages/history.html" class="btn" style="display: block; text-decoration: none;">View History</a>
             </div>
 
             <div class="card" style="text-align: center; display: flex; flex-direction: column; justify-content: space-between; padding: 2rem;">
@@ -59,7 +55,7 @@
                     <h3 style="color: #1e3a8a; margin-bottom: 0.5rem;">User Profile</h3>
                     <p style="color: #64748b; font-size: 0.9rem; margin-bottom: 1.5rem;">Update your education, technical skills, and account settings.</p>
                 </div>
-                <button class="btn" style="background: #cbd5e1; color: #475569; cursor: not-allowed;" disabled>Manage Profile</button>
+                <a href="pages/profile.html" class="btn" style="display: block; text-decoration: none;">Manage Profile</a>
             </div>
         </div>
     </div>
@@ -71,19 +67,28 @@
         async function fetchDashboardStats() {
             const token = localStorage.getItem("token");
             try {
-                const res = await fetch(`${API_BASE_URL}/user/dashboard-stats`, {
-                    headers: {
-                        "Authorization": `Bearer ${token}`
-                    }
+                const res = await fetch(`${API_BASE_URL}/user/profile`, {
+                    headers: { "Authorization": `Bearer ${token}` }
                 });
 
                 if (res.ok) {
-                    const stats = await res.json();
-                    document.getElementById("welcome-title").innerText = `Welcome, ${stats.full_name}`;
-                    document.getElementById("stat-progress").innerText = stats.progress;
-                    document.getElementById("stat-accuracy").innerText = stats.accuracy_rate;
-                    document.getElementById("stat-incorrect").innerText = stats.incorrect_answers;
-                    document.getElementById("stat-tests").innerText = stats.tests_attempted;
+                    const user = await res.json();
+                    document.getElementById("welcome-title").innerText = `Welcome, ${user.name || 'Candidate'}`;
+                    localStorage.setItem("user_name", user.name || 'User');
+                }
+
+                // Fetch history count for stats
+                const histRes = await fetch(`${API_BASE_URL}/interview/history`, {
+                    headers: { "Authorization": `Bearer ${token}` }
+                });
+                if (histRes.ok) {
+                    const history = await histRes.json();
+                    document.getElementById("stat-tests").innerText = history.length;
+                    if (history.length > 0) {
+                        const totalScore = history.reduce((acc, curr) => acc + curr.score_percentage, 0);
+                        const avg = Math.round(totalScore / history.length);
+                        document.getElementById("stat-accuracy").innerText = `${avg}%`;
+                    }
                 }
             } catch (err) {
                 console.error("Failed to load dashboard statistics:", err);

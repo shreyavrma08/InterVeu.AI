@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>InterVue.AI - Aptitude & MCQ Assessment</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #4F46E5;
+            --primary-hover: #4338CA;
+            --secondary: #111827;
+            --bg-color: #F8FAFC;
+            --card-bg: #FFFFFF;
+            --text-primary: #111827;
+            --text-secondary: #64748B;
+            --success: #16A34A;
+            --warning: #F59E0B;
+            --error: #EF4444;
+            --purple: #7C3AED;
+            --border-color: #E2E8F0;
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-primary);
+            min-height: 100vh;
+            margin: 0;
+        }
+
+        /* Top Bar */
+        .exam-topbar {
+            height: 68px;
+            background: #FFFFFF;
+            border-bottom: 1px solid var(--border-color);
+            padding: 0 28px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .brand-mark {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            text-decoration: none;
+            color: var(--text-primary);
+            font-weight: 800;
+            font-size: 1.15rem;
+        }
+
+        .brand-icon {
+            width: 34px;
+            height: 34px;
+            background: linear-gradient(135deg, var(--primary), #818CF8);
+            color: #FFFFFF;
+            border-radius: 9px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .timer-pill {
+            background: #EEF2FF;
+            color: var(--primary);
+            border: 1px solid #C7D2FE;
+            padding: 7px 14px;
+            border-radius: 999px;
+            font-weight: 700;
+            font-size: 0.9rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .timer-pill.urgent {
+            background: #FEE2E2;
+            color: var(--error);
+            border-color: #FECACA;
+            animation: pulseWarn 1.2s infinite;
+        }
+
+        @keyframes pulseWarn {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+
+        .ui-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 24px;
+            box-shadow: 0 1px 3px rgba(15, 23, 42, 0.03);
+        }
+
+        .btn-primary-indigo {
+            background-color: var(--primary);
+            color: #FFFFFF;
+            border: none;
+            font-weight: 600;
+        }
+
+        .btn-primary-indigo:hover {
+            background-color: var(--primary-hover);
+            color: #FFFFFF;
+        }
+
+        /* Category Cards (Pre-assessment) */
+        .cat-card {
+            border: 2px solid var(--border-color);
+            border-radius: 12px;
+            padding: 14px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            background: #FFFFFF;
+            height: 100%;
+        }
+
+        .cat-card:hover {
+            border-color: #CBD5E1;
+            transform: translateY(-2px);
+        }
+
+        .cat-card.selected {
+            border-color: var(--primary);
+            background: #EEF2FF;
+            box-shadow: 0 0 0 1px var(--primary);
+        }
+
+        /* Option Cards */
+        .option-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 14px;
+            padding: 14px 18px;
+            border: 2px solid var(--border-color);
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.18s ease;
+            background: #FFFFFF;
+            margin-bottom: 12px;
+            width: 100%;
+            text-align: left;
+        }
+
+        .option-item:hover {
+            border-color: #A5B4FC;
+            background: #F8FAFC;
+        }
+
+        .option-item.selected {
+            border-color: var(--primary);
+            background: #EEF2FF;
+        }
+
+        .option-letter {
+            width: 30px;
+            height: 30px;
+            border-radius: 8px;
+            background: #F1F5F9;
+            color: var(--text-primary);
+            font-weight: 700;
+            font-size: 0.85rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .option-item.selected .option-letter {
+            background: var(--primary);
+            color: #FFFFFF;
+        }
+
+        /* Question Navigation Palette */
+        .palette-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 8px;
+        }
+
+        .palette-btn {
+            height: 40px;
+            border-radius: 8px;
+            font-weight: 700;
+            font-size: 0.85rem;
+            border: 1px solid var(--border-color);
+            background: #F1F5F9;
+            color: var(--text-secondary);
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+
+        .palette-btn.status-not-visited {
+            background: #F1F5F9;
+            color: #64748B;
+            border-color: #CBD5E1;
+        }
+
+        .palette-btn.status-not-answered {
+            background: #FEE2E2;
+            color: #B91C1C;
+            border-color: #FCA5A5;
+        }
+
+        .palette-btn.status-answered {
+            background: #DCFCE7;
+            color: #15803D;
+            border-color: #86EFAC;
+        }
+
+        .palette-btn.status-review {
+            background: #EDE9FE;
+            color: #6D28D9;
+            border-color: #C4B5FD;
+        }
+
+        .palette-btn.current {
+            outline: 2px solid var(--primary);
+            outline-offset: 2px;
+        }
+
+        .legend-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 3px;
+            display: inline-block;
+            flex-shrink: 0;
+        }
+
+        /* Results Stat Cards */
+        .stat-box {
+            border: 1px solid var(--border-color);
+            border-radius: 14px;
+            padding: 16px;
+            background: #FFFFFF;
+            text-align: center;
+            height: 100%;
+        }
+
+        @media (max-width: 991px) {
+            .exam-topbar { padding: 0 16px; }
+            .palette-grid { grid-template-columns: repeat(5, 1fr); }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- TOP BAR -->
+    <header class="exam-topbar">
+        <div class="d-flex align-items-center gap-3">
+            <a href="candidate_dashboard.html" class="brand-mark">
+                <div class="brand-icon"><i data-lucide="cpu" style="width:18px;height:18px;"></i></div>
+                <span>InterVue<span style="color: var(--primary);">.AI</span></span>
+            </a>
+            <span class="d-none d-md-inline text-secondary small border-start ps-3" id="topbar-subtitle">
+                Aptitude & MCQ Assessment
+            </span>
+        </div>
+
+        <div class="d-flex align-items-center gap-2">
+            <div class="timer-pill d-none" id="exam-timer-pill">
+                <i data-lucide="clock" style="width:16px;height:16px;"></i>
+                <span id="exam-timer">15:00</span>
+            </div>
+            <button class="btn btn-sm btn-danger d-none px-3 fw-semibold" id="topbar-submit-btn" onclick="openSubmitModal()">
+                Submit Test
+            </button>
+            <a href="candidate_dashboard.html" class="btn btn-sm btn-outline-secondary" id="topbar-back-btn">
+                Dashboard
+            </a>
+        </div>
+    </header>
+
+    <main class="container py-4">
+
+        <!-- ========================================================= -->
+        <!-- VIEW 1: PRE-ASSESSMENT SCREEN                             -->
+        <!-- ========================================================= -->
+        <section id="view-pre">
+            <div class="row justify-content-center">
+                <div class="col-12 col-lg-10 col-xl-9">
+                    <div class="ui-card mb-4">
+                        <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-3">
+                            <div>
+                                <span class="badge bg-primary-subtle text-primary border border-primary-subtle mb-2">Assessment Module</span>
+                                <h3 class="fw-bold mb-1" id="pre-test-title">Comprehensive Aptitude & Technical Screening</h3>
+                                <p class="text-secondary small mb-0">Select a category below and review the instructions before starting.</p>
+                            </div>
+                        </div>
+
+                        <!-- Assessment Categories -->
+                        <h6 class="fw-bold small text-uppercase text-secondary mb-2" style="letter-spacing:0.04em;">Select Category</h6>
+                        <div class="row g-2 mb-4" id="category-cards">
+                            <div class="col-6 col-md-4">
+                                <div class="cat-card selected" onclick="selectCategory('All', this)">
+                                    <div class="fw-bold small text-dark">Mixed Assessment</div>
+                                    <div class="text-secondary" style="font-size:0.75rem;">All 5 categories combined</div>
+                                </div>
+                            </div>
+                            <div class="col-6 col-md-4">
+                                <div class="cat-card" onclick="selectCategory('Quantitative Aptitude', this)">
+                                    <div class="fw-bold small text-dark">Quantitative Aptitude</div>
+                                    <div class="text-secondary" style="font-size:0.75rem;">Percentages, ratios, speed</div>
+                                </div>
+                            </div>
+                            <div class="col-6 col-md-4">
+                                <div class="cat-card" onclick="selectCategory('Logical Reasoning', this)">
+                                    <div class="fw-bold small text-dark">Logical Reasoning</div>
+                                    <div class="text-secondary" style="font-size:0.75rem;">Patterns, syllogisms, series</div>
+                                </div>
+                            </div>
+                            <div class="col-6 col-md-4">
+                                <div class="cat-card" onclick="selectCategory('Verbal Ability', this)">
+                                    <div class="fw-bold small text-dark">Verbal Ability</div>
+                                    <div class="text-secondary" style="font-size:0.75rem;">Grammar, synonyms, reading</div>
+                                </div>
+                            </div>
+                            <div class="col-6 col-md-4">
+                                <div class="cat-card" onclick="selectCategory('Technical MCQs', this)">
+                                    <div class="fw-bold small text-dark">Technical MCQs</div>
+                                    <div class="text-secondary" style="font-size:0.75rem;">DSA, SQL, OS, Web APIs</div>
+                                </div>
+                            </div>
+                            <div class="col-6 col-md-4">
+                                <div class="cat-card" onclick="selectCategory('Data Interpretation', this)">
+                                    <div class="fw-bold small text-dark">Data Interpretation</div>
+                                    <div class="text-secondary" style="font-size:0.75rem;">Tables, growth & averages</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Test Metadata -->
+                        <div class="row g-3 mb-4">
+                            <div class="col-4">
+                                <div class="p-3 rounded-3 bg-light border text-center">
+                                    <div class="text-secondary small">Questions</div>
+                                    <div class="fw-bold fs-5" id="pre-q-count">10</div>
+                                </div>
+                            </div>
+                            <div class="col-4">
+                                <div class="p-3 rounded-3 bg-light border text-center">
+                                    <div class="text-secondary small">Duration</div>
+                                    <div class="fw-bold fs-5" id="pre-duration">15 mins</div>
+                                </div>
+                            </div>
+                            <div class="col-4">
+                                <div class="p-3 rounded-3 bg-light border text-center">
+                                    <div class="text-secondary small">Difficulty</div>
+                                    <div class="fw-bold fs-5 text-primary" id="pre-difficulty">Intermediate</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Instructions -->
+                        <div class="p-3 rounded-3 bg-light border mb-4">
+                            <h6 class="fw-bold small mb-2 d-flex align-items-center gap-2">
+                                <i data-lucide="info" style="width:16px;height:16px;color:var(--primary);"></i>
+                                Assessment Instructions
+                            </h6>
+                            <ul class="small text-secondary mb-0 ps-3 d-flex flex-column gap-1">
+                                <li>Each question carries <strong>+2 marks</strong> for a correct answer and <strong>0 negative marking</strong>.</li>
+                                <li>Use the <strong>Question Palette</strong> on the right to jump to any question at any time.</li>
+                                <li>Questions marked for review are counted as unanswered unless an option is selected.</li>
+                                <li>The assessment will auto-submit when the countdown timer reaches <strong>00:00</strong>.</li>
+                            </ul>
+                        </div>
+
+                        <div class="d-flex justify-content-end">
+                            <button class="btn btn-primary-indigo px-4 py-2 d-inline-flex align-items-center gap-2" onclick="startAssessment()">
+                                <span>Start Test</span>
+                                <i data-lucide="arrow-right" style="width:18px;height:18px;"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- VIEW 2: LIVE ASSESSMENT INTERFACE                         -->
+        <!-- ========================================================= -->
+        <section id="view-exam" class="d-none">
+            <!-- Progress Bar -->
+            <div class="mb-3">
+                <div class="d-flex justify-content-between small text-secondary mb-1">
+                    <span id="exam-progress-label">Answered 0 of 10 questions</span>
+                    <span id="exam-progress-pct">0%</span>
+                </div>
+                <div class="progress" style="height: 7px;">
+                    <div class="progress-bar" id="exam-progress-bar" style="width:0%;background-color:var(--primary);"></div>
+                </div>
+            </div>
+
+            <div class="row g-4">
+                <!-- Left: Question Panel -->
+                <div class="col-12 col-lg-8">
+                    <div class="ui-card d-flex flex-column justify-content-between" style="min-height: 460px;">
+                        <div>
+                            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 pb-3 mb-3 border-bottom">
+                                <div class="d-flex align-items-center gap-2">
+                                    <span class="badge bg-primary px-2 py-1" id="q-number-badge">Question 1 of 10</span>
+                                    <span class="badge bg-light text-dark border" id="q-category-badge">Quantitative Aptitude</span>
+                                </div>
+                                <span class="badge bg-success-subtle text-success border border-success-subtle">+2 Marks</span>
+                            </div>
+
+                            <h5 class="fw-semibold lh-base mb-4" id="q-statement">Loading question…</h5>
+
+                            <div id="q-options-container"></div>
+                        </div>
+
+                        <!-- Bottom Question Controls -->
+                        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 pt-3 mt-3 border-top">
+                            <div class="d-flex gap-2">
+                                <button class="btn btn-sm btn-outline-secondary" onclick="clearResponse()">
+                                    Clear Response
+                                </button>
+                                <button class="btn btn-sm btn-outline-primary" id="mark-review-btn" onclick="toggleMarkReview()">
+                                    <i data-lucide="bookmark" style="width:14px;height:14px;"></i> Mark for Review
+                                </button>
+                            </div>
+                            <div class="d-flex gap-2">
+                                <button class="btn btn-sm btn-outline-secondary px-3" id="prev-q-btn" onclick="navigateQuestion(-1)">
+                                    Previous
+                                </button>
+                                <button class="btn btn-sm btn-primary-indigo px-4" id="next-q-btn" onclick="navigateQuestion(1)">
+                                    Next
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right: Question Navigation Palette -->
+                <div class="col-12 col-lg-4">
+                    <div class="ui-card">
+                        <h6 class="fw-bold mb-3 d-flex align-items-center gap-2">
+                            <i data-lucide="layout-grid" style="width:16px;height:16px;color:var(--primary);"></i>
+                            Question Palette
+                        </h6>
+
+                        <div class="palette-grid mb-4" id="question-palette"></div>
+
+                        <!-- Palette Legend -->
+                        <div class="border-top pt-3 small">
+                            <div class="row g-2">
+                                <div class="col-6 d-flex align-items-center gap-2">
+                                    <span class="legend-dot" style="background:#DCFCE7;border:1px solid #86EFAC;"></span>
+                                    <span>Answered (<strong id="leg-answered">0</strong>)</span>
+                                </div>
+                                <div class="col-6 d-flex align-items-center gap-2">
+                                    <span class="legend-dot" style="background:#FEE2E2;border:1px solid #FCA5A5;"></span>
+                                    <span>Not Answered (<strong id="leg-unanswered">0</strong>)</span>
+                                </div>
+                                <div class="col-6 d-flex align-items-center gap-2">
+                                    <span class="legend-dot" style="background:#EDE9FE;border:1px solid #C4B5FD;"></span>
+                                    <span>Marked Review (<strong id="leg-review">0</strong>)</span>
+                                </div>
+                                <div class="col-6 d-flex align-items-center gap-2">
+                                    <span class="legend-dot" style="background:#F1F5F9;border:1px solid #CBD5E1;"></span>
+                                    <span>Not Visited (<strong id="leg-not-visited">0</strong>)</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <button class="btn btn-primary-indigo w-100 mt-4 py-2" onclick="openSubmitModal()">
+                            Submit Assessment
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- VIEW 3: RESULTS SECTION                                   -->
+        <!-- ========================================================= -->
+        <section id="view-results" class="d-none">
+            <div class="ui-card mb-4">
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+                    <div>
+                        <span class="badge bg-success-subtle text-success border border-success-subtle mb-2">Assessment Completed</span>
+                        <h3 class="fw-bold mb-1">Aptitude & MCQ Results</h3>
+                        <p class="text-secondary small mb-0" id="res-subtitle">Detailed breakdown of your performance across topics.</p>
+                    </div>
+                    <div class="d-flex gap-2">
+                        <button class="btn btn-outline-secondary" onclick="restartFlow()">Take Another Test</button>
+                        <a href="candidate_dashboard.html" class="btn btn-primary-indigo">Back to Dashboard</a>
+                    </div>
+                </div>
+
+                <!-- Summary Metric Cards -->
+                <div class="row g-3 mb-4">
+                    <div class="col-6 col-md-4 col-lg-2">
+                        <div class="stat-box">
+                            <div class="text-secondary small">Total Marks</div>
+                            <div class="fw-bold fs-4 text-primary" id="res-marks">0 / 20</div>
+                        </div>
+                    </div>
+                    <div class="col-6 col-md-4 col-lg-2">
+                        <div class="stat-box">
+                            <div class="text-secondary small">Correct</div>
+                            <div class="fw-bold fs-4 text-success" id="res-correct">0</div>
+                        </div>
+                    </div>
+                    <div class="col-6 col-md-4 col-lg-2">
+                        <div class="stat-box">
+                            <div class="text-secondary small">Incorrect</div>
+                            <div class="fw-bold fs-4 text-danger" id="res-incorrect">0</div>
+                        </div>
+                    </div>
+                    <div class="col-6 col-md-4 col-lg-2">
+                        <div class="stat-box">
+                            <div class="text-secondary small">Unattempted</div>
+                            <div class="fw-bold fs-4 text-warning" id="res-unattempted">0</div>
+                        </div>
+                    </div>
+                    <div class="col-6 col-md-4 col-lg-2">
+                        <div class="stat-box">
+                            <div class="text-secondary small">Accuracy</div>
+                            <div class="fw-bold fs-4 text-dark" id="res-accuracy">0%</div>
+                        </div>
+                    </div>
+                    <div class="col-6 col-md-4

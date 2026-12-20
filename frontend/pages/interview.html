@@ -3,225 +3,1089 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Assessment Test - AI Placement</title>
-    <link rel="stylesheet" href="../css/style.css">
+    <title>InterVue.AI - Voice & Video Interview</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <style>
-        .option-btn {
-            display: block;
+        :root {
+            --primary: #4F46E5;
+            --primary-hover: #4338CA;
+            --secondary: #111827;
+            --bg-dark: #0B1120;
+            --surface-dark: #111827;
+            --surface-elevated: #1E293B;
+            --border-dark: #334155;
+            --text-light: #F8FAFC;
+            --text-muted-dark: #94A3B8;
+            --success: #16A34A;
+            --warning: #F59E0B;
+            --error: #EF4444;
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: var(--bg-dark);
+            color: var(--text-light);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow-x: hidden;
+            margin: 0;
+        }
+
+        /* Top Bar */
+        .meeting-topbar {
+            height: 68px;
+            background-color: var(--surface-dark);
+            border-bottom: 1px solid var(--border-dark);
+            padding: 0 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            z-index: 50;
+        }
+
+        .brand-mark {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: 800;
+            font-size: 1.05rem;
+            color: #fff;
+            text-decoration: none;
+        }
+
+        .brand-icon {
+            width: 34px;
+            height: 34px;
+            border-radius: 9px;
+            background: linear-gradient(135deg, var(--primary), #818CF8);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .rec-indicator {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(239, 68, 68, 0.15);
+            color: #FCA5A5;
+            border: 1px solid rgba(239, 68, 68, 0.4);
+            padding: 5px 12px;
+            border-radius: 999px;
+            font-size: 0.78rem;
+            font-weight: 700;
+            letter-spacing: 0.02em;
+        }
+
+        .rec-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--error);
+            animation: blink 1.2s infinite;
+        }
+
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.25; }
+        }
+
+        .timer-pill {
+            background: #0F172A;
+            border: 1px solid var(--border-dark);
+            border-radius: 999px;
+            padding: 6px 14px;
+            font-size: 0.85rem;
+            font-weight: 700;
+            color: #E2E8F0;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        /* Main Workspace Grid */
+        .meeting-body {
+            flex: 1;
+            display: grid;
+            grid-template-columns: 1fr 370px;
+            gap: 16px;
+            padding: 16px 24px;
+            min-height: 0;
+        }
+
+        /* Video Stage */
+        .video-stage {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            min-height: 0;
+        }
+
+        .ai-stage-card {
+            position: relative;
+            flex: 1;
+            min-height: 360px;
+            background: radial-gradient(circle at 50% 35%, #1E293B 0%, #0F172A 100%);
+            border: 1px solid var(--border-dark);
+            border-radius: 18px;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+        }
+
+        .ai-avatar-ring {
+            width: 140px;
+            height: 140px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, rgba(79,70,229,0.28), rgba(129,140,248,0.18));
+            border: 2px solid rgba(99, 102, 241, 0.65);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            transition: transform 0.25s ease, box-shadow 0.25s ease;
+        }
+
+        .ai-avatar-ring.speaking {
+            box-shadow: 0 0 0 12px rgba(79, 70, 229, 0.16), 0 0 40px rgba(79, 70, 229, 0.45);
+            animation: pulseRing 1.8s infinite ease-in-out;
+        }
+
+        @keyframes pulseRing {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.04); }
+        }
+
+        .ai-avatar-core {
+            width: 106px;
+            height: 106px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary), #6366F1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #fff;
+        }
+
+        .sound-bars {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            height: 20px;
+            margin-top: 14px;
+        }
+
+        .sound-bar {
+            width: 4px;
+            height: 6px;
+            border-radius: 4px;
+            background: #818CF8;
+            transition: height 0.15s ease;
+        }
+
+        .speaking .sound-bar {
+            animation: eq 0.9s infinite ease-in-out;
+        }
+        .speaking .sound-bar:nth-child(2) { animation-delay: 0.15s; }
+        .speaking .sound-bar:nth-child(3) { animation-delay: 0.3s; }
+        .speaking .sound-bar:nth-child(4) { animation-delay: 0.45s; }
+        .speaking .sound-bar:nth-child(5) { animation-delay: 0.6s; }
+
+        @keyframes eq {
+            0%, 100% { height: 6px; }
+            50% { height: 20px; }
+        }
+
+        /* Candidate PIP Preview */
+        .candidate-pip {
+            position: absolute;
+            right: 16px;
+            bottom: 16px;
+            width: 220px;
+            height: 132px;
+            background: #020617;
+            border: 1px solid #475569;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 12px 24px rgba(0, 0, 0, 0.45);
+        }
+
+        .candidate-pip video {
             width: 100%;
-            text-align: left;
-            margin-bottom: 0.75rem;
-            padding: 1rem;
-            background: #f8fafc;
-            border: 2px solid #e2e8f0;
-            border-radius: 8px;
+            height: 100%;
+            object-fit: cover;
+            transform: scaleX(-1);
+        }
+
+        .pip-fallback {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background: #0F172A;
+            color: var(--text-muted-dark);
+            font-size: 0.78rem;
+            gap: 6px;
+        }
+
+        .pip-label {
+            position: absolute;
+            left: 8px;
+            bottom: 8px;
+            background: rgba(15, 23, 42, 0.78);
+            padding: 2px 8px;
+            border-radius: 6px;
+            font-size: 0.7rem;
+            font-weight: 600;
+            color: #fff;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .stage-overlay-top {
+            position: absolute;
+            top: 16px;
+            left: 16px;
+            right: 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            pointer-events: none;
+        }
+
+        .perm-pill {
+            pointer-events: auto;
+            background: rgba(15, 23, 42, 0.85);
+            border: 1px solid var(--border-dark);
+            border-radius: 999px;
+            padding: 4px 10px;
+            font-size: 0.72rem;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        /* Question Card */
+        .question-strip {
+            background: var(--surface-dark);
+            border: 1px solid var(--border-dark);
+            border-radius: 16px;
+            padding: 18px 20px;
+        }
+
+        /* Right Sidebar: Transcript & Speech Metrics */
+        .side-panel {
+            background: var(--surface-dark);
+            border: 1px solid var(--border-dark);
+            border-radius: 18px;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            max-height: calc(100vh - 180px);
+        }
+
+        .side-panel-header {
+            padding: 14px 18px;
+            border-bottom: 1px solid var(--border-dark);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .transcript-feed {
+            flex: 1;
+            overflow-y: auto;
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .transcript-bubble {
+            background: #0F172A;
+            border: 1px solid var(--border-dark);
+            border-radius: 12px;
+            padding: 10px 12px;
+            font-size: 0.84rem;
+            line-height: 1.5;
+        }
+
+        .transcript-bubble.ai {
+            border-left: 3px solid var(--primary);
+        }
+
+        .transcript-bubble.user {
+            border-left: 3px solid var(--success);
+            background: rgba(22, 163, 74, 0.06);
+        }
+
+        .metrics-grid {
+            border-top: 1px solid var(--border-dark);
+            padding: 14px 16px;
+            background: #0F172A;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        .metric-tile {
+            background: var(--surface-dark);
+            border: 1px solid var(--border-dark);
+            border-radius: 10px;
+            padding: 8px 10px;
+        }
+
+        .metric-label {
+            font-size: 0.7rem;
+            color: var(--text-muted-dark);
+            margin-bottom: 2px;
+        }
+
+        .metric-val {
+            font-size: 0.9rem;
+            font-weight: 700;
+            color: #F8FAFC;
+        }
+
+        .clarity-bar-track {
+            height: 6px;
+            background: #1E293B;
+            border-radius: 999px;
+            overflow: hidden;
+            margin-top: 4px;
+        }
+
+        .clarity-bar-fill {
+            height: 100%;
+            width: 0%;
+            background: var(--success);
+            transition: width 0.15s ease, background-color 0.2s ease;
+        }
+
+        /* Bottom Control Bar */
+        .control-dock {
+            height: 82px;
+            background: var(--surface-dark);
+            border-top: 1px solid var(--border-dark);
+            padding: 0 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+        }
+
+        .dock-btn {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            border: 1px solid var(--border-dark);
+            background: var(--surface-elevated);
+            color: #F8FAFC;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
             cursor: pointer;
-            font-weight: 500;
             transition: all 0.2s ease;
         }
-        .option-btn:hover { background: #f1f5f9; border-color: #cbd5e1; }
-        .option-btn.selected { background: #eff6ff; border-color: #2563eb; color: #1e40af; font-weight: 600; }
-        .q-badge {
-            display: inline-block;
-            padding: 0.25rem 0.6rem;
-            border-radius: 4px;
-            font-size: 0.8rem;
+
+        .dock-btn:hover {
+            background: #334155;
+        }
+
+        .dock-btn.off {
+            background: rgba(239, 68, 68, 0.18);
+            border-color: rgba(239, 68, 68, 0.6);
+            color: #FCA5A5;
+        }
+
+        .dock-btn.recording {
+            background: var(--error);
+            border-color: #FCA5A5;
+            color: #fff;
+            animation: pulseRec 1.4s infinite;
+        }
+
+        @keyframes pulseRec {
+            0% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.55); }
+            70% { box-shadow: 0 0 0 10px rgba(239, 68, 68, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); }
+        }
+
+        .btn-end-call {
+            background: var(--error);
+            color: #fff;
+            border: none;
+            border-radius: 999px;
+            padding: 10px 20px;
             font-weight: 700;
-            margin-bottom: 0.5rem;
+            font-size: 0.875rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: background 0.2s;
+        }
+
+        .btn-end-call:hover {
+            background: #DC2626;
+        }
+
+        .volume-slider {
+            width: 96px;
+            accent-color: var(--primary);
+        }
+
+        /* Responsive */
+        @media (max-width: 992px) {
+            .meeting-body {
+                grid-template-columns: 1fr;
+            }
+            .side-panel {
+                max-height: 420px;
+            }
+            .candidate-pip {
+                width: 150px;
+                height: 92px;
+            }
+            .control-dock {
+                height: auto;
+                padding: 12px 16px;
+                flex-wrap: wrap;
+                justify-content: center;
+            }
         }
     </style>
 </head>
 <body>
-    <nav>
-        <h2><a href="../index.html">AI INTERVIEWER</a></h2>
-        <div id="nav-right"></div>
-    </nav>
 
-    <div class="container" style="max-width: 800px; margin-top: 2rem;">
-        <!-- Test Screen -->
-        <div id="test-screen" class="card">
-            <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #e2e8f0; padding-bottom: 1rem; margin-bottom: 1.5rem;">
-                <span id="question-tracker" style="font-weight: 600; color: #64748b;">Question 1 of 15</span>
-                <span id="diff-badge" class="q-badge" style="background: #e0f2fe; color: #0369a1;">Basic</span>
-            </div>
-
-            <h3 id="question-text" style="margin-bottom: 1.5rem; line-height: 1.5; color: #1e293b;">Loading assessment question...</h3>
-
-            <div id="options-container" style="margin-bottom: 2rem;"></div>
-
-            <div style="display: flex; justify-content: space-between; gap: 1rem;">
-                <button onclick="skipQuestion()" class="btn" style="background: #94a3b8;">Skip Question</button>
-                <button id="next-submit-btn" onclick="nextOrSubmit()" class="btn">Next Question</button>
+    <!-- TOP NAVIGATION -->
+    <header class="meeting-topbar">
+        <div class="d-flex align-items-center gap-3">
+            <a href="candidate-dashboard.html" class="brand-mark">
+                <div class="brand-icon"><i data-lucide="cpu" class="w-4 h-4"></i></div>
+                <span>InterVue<span style="color:#818CF8;">.AI</span></span>
+            </a>
+            <div class="d-none d-md-block border-start border-secondary ps-3">
+                <div class="fw-semibold small text-white">Senior Frontend Engineer • Voice & Video Round</div>
+                <div class="text-secondary" style="font-size: 0.72rem;" id="q-progress-text">Question 1 of 4 • Progress 25%</div>
             </div>
         </div>
 
-        <!-- Result Screen -->
-        <div id="result-screen" class="card" style="display: none; text-align: center; padding: 3rem 2rem;">
-            <h1 style="color: #1e3a8a; margin-bottom: 0.5rem;">Assessment Completed!</h1>
-            <p style="color: #64748b; margin-bottom: 2rem;">Your test results have been recorded to your database profile.</p>
-
-            <div style="font-size: 3.5rem; font-weight: 800; color: #2563eb; margin-bottom: 2rem;" id="final-percentage">0%</div>
-
-            <div class="grid-3" style="margin-bottom: 2.5rem; text-align: left;">
-                <div class="card" style="padding: 1rem; background: #f8fafc;">
-                    <p style="font-size: 0.85rem; color: #64748b;">Overall Correct</p>
-                    <h3 id="overall-total" style="color: #1e293b;">0 / 0</h3>
-                </div>
-                <div class="card" style="padding: 1rem; background: #f8fafc;">
-                    <p style="font-size: 0.85rem; color: #64748b;">Basic Tier</p>
-                    <h3 id="basic-score" style="color: #1e293b;">0/0</h3>
-                </div>
-                <div class="card" style="padding: 1rem; background: #f8fafc;">
-                    <p style="font-size: 0.85rem; color: #64748b;">Skipped Questions</p>
-                    <h3 id="skipped-score" style="color: #1e293b;">0</h3>
-                </div>
+        <div class="d-flex align-items-center gap-3">
+            <div class="rec-indicator d-none" id="rec-badge">
+                <span class="rec-dot"></span>
+                <span>REC <span id="rec-timer">00:00</span></span>
             </div>
+            <div class="timer-pill">
+                <i data-lucide="clock" class="w-4 h-4 text-primary"></i>
+                <span id="interview-timer">30:00</span>
+            </div>
+        </div>
+    </header>
 
-            <a href="../index.html" class="btn" style="padding: 0.8rem 2rem;">Return to Dashboard</a>
+    <!-- DEVICE ERROR BANNER -->
+    <div class="px-4 pt-3 d-none" id="device-error-banner">
+        <div class="alert alert-danger d-flex align-items-center justify-content-between mb-0 py-2 px-3 rounded-3" role="alert">
+            <div class="small d-flex align-items-center gap-2">
+                <i data-lucide="alert-triangle" class="w-4 h-4"></i>
+                <span id="device-error-text">Unable to access camera or microphone.</span>
+            </div>
+            <button type="button" class="btn btn-sm btn-outline-light" onclick="initMediaDevices()">Retry Devices</button>
         </div>
     </div>
 
-    <script src="../js/main.js"></script>
+    <!-- MAIN WORKSPACE -->
+    <main class="meeting-body">
+        <!-- LEFT: VIDEO STAGE & QUESTION -->
+        <section class="video-stage">
+            <div class="ai-stage-card">
+                <div class="stage-overlay-top">
+                    <div class="d-flex flex-wrap gap-2">
+                        <span class="perm-pill" id="mic-perm-pill">
+                            <i data-lucide="mic" class="w-3 h-3 text-warning"></i> Mic: Pending
+                        </span>
+                        <span class="perm-pill" id="cam-perm-pill">
+                            <i data-lucide="video" class="w-3 h-3 text-warning"></i> Camera: Pending
+                        </span>
+                    </div>
+                    <span class="perm-pill text-light" id="silence-pill">
+                        <i data-lucide="activity" class="w-3 h-3 text-success"></i> Audio: Ready
+                    </span>
+                </div>
+
+                <!-- AI Avatar -->
+                <div class="ai-avatar-ring" id="ai-avatar-ring">
+                    <div class="ai-avatar-core">
+                        <i data-lucide="bot" style="width: 48px; height: 48px;"></i>
+                    </div>
+                </div>
+                <div class="mt-3 text-center">
+                    <div class="fw-bold text-white fs-5">Aria • AI Technical Interviewer</div>
+                    <div class="text-secondary small" id="ai-state-label">Ready to ask your first question</div>
+                    <div class="sound-bars" id="ai-sound-bars">
+                        <div class="sound-bar"></div>
+                        <div class="sound-bar"></div>
+                        <div class="sound-bar"></div>
+                        <div class="sound-bar"></div>
+                        <div class="sound-bar"></div>
+                    </div>
+                </div>
+
+                <!-- Candidate Webcam PIP -->
+                <div class="candidate-pip">
+                    <video id="candidate-video" autoplay playsinline muted></video>
+                    <div class="pip-fallback" id="pip-fallback">
+                        <i data-lucide="video-off" class="w-5 h-5"></i>
+                        <span id="pip-fallback-text">Camera Off</span>
+                    </div>
+                    <div class="pip-label">
+                        <i data-lucide="user" class="w-3 h-3"></i> You
+                    </div>
+                </div>
+            </div>
+
+            <!-- Question Display Strip -->
+            <div class="question-strip">
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+                    <div class="d-flex align-items-center gap-2">
+                        <span class="badge bg-primary" id="q-index-badge">Question 1 / 4</span>
+                        <span class="badge bg-secondary bg-opacity-50 border border-secondary text-light" id="q-category">Architecture</span>
+                    </div>
+                    <div class="d-flex gap-2">
+                        <button class="btn btn-sm btn-outline-light" onclick="playCurrentQuestion()">
+                            <i data-lucide="volume-2" class="w-4 h-4 d-inline me-1"></i> Play Question
+                        </button>
+                        <button class="btn btn-sm btn-primary" style="background-color: var(--primary); border: none;" onclick="nextQuestion()">
+                            Next Question <i data-lucide="arrow-right" class="w-4 h-4 d-inline ms-1"></i>
+                        </button>
+                    </div>
+                </div>
+                <p class="fw-semibold mb-2 text-white" id="question-display">
+                    "Walk me through how you would design a scalable front-end architecture for a real-time collaborative dashboard."
+                </p>
+                <div class="progress" style="height: 5px; background: #0F172A;">
+                    <div class="progress-bar bg-primary" id="question-progress-bar" style="width: 25%;"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- RIGHT: LIVE TRANSCRIPT & VOICE TELEMETRY -->
+        <aside class="side-panel">
+            <div class="side-panel-header">
+                <div class="d-flex align-items-center gap-2">
+                    <i data-lucide="message-square-text" class="w-4 h-4 text-primary"></i>
+                    <span class="fw-bold small text-white">Live Transcript</span>
+                </div>
+                <span class="badge bg-dark border border-secondary text-secondary" id="stt-badge">STT Idle</span>
+            </div>
+
+            <div class="transcript-feed" id="transcript-feed">
+                <div class="transcript-bubble ai">
+                    <div class="fw-bold text-primary small mb-1">Aria (AI Interviewer)</div>
+                    <div>Welcome to your mock interview. Click <strong>Play Question</strong> to hear Question 1, and start your microphone when ready to answer.</div>
+                </div>
+            </div>
+
+            <!-- Live Audio & Speaking Metrics (No Emotion/Personality Inference) -->
+            <div class="metrics-grid">
+                <div class="metric-tile">
+                    <div class="metric-label">Speaking Duration</div>
+                    <div class="metric-val" id="speaking-duration">00:00</div>
+                </div>
+                <div class="metric-tile">
+                    <div class="metric-label">Speaking Pace</div>
+                    <div class="metric-val" id="speaking-pace">0 WPM</div>
+                </div>
+                <div class="metric-tile">
+                    <div class="metric-label">Pause / Silence</div>
+                    <div class="metric-val" id="pause-count">0 pauses</div>
+                </div>
+                <div class="metric-tile">
+                    <div class="metric-label">Fluency & Clarity</div>
+                    <div class="metric-val" id="fluency-note">Waiting…</div>
+                </div>
+                <div class="metric-tile" style="grid-column: span 2;">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <span class="metric-label mb-0">Audio Input Clarity</span>
+                        <span class="small fw-semibold text-success" id="clarity-label">0%</span>
+                    </div>
+                    <div class="clarity-bar-track">
+                        <div class="clarity-bar-fill" id="clarity-bar"></div>
+                    </div>
+                </div>
+            </div>
+        </aside>
+    </main>
+
+    <!-- BOTTOM CONTROL PANEL -->
+    <footer class="control-dock">
+        <div class="d-none d-lg-flex align-items-center gap-2 text-secondary small">
+            <i data-lucide="shield-check" class="w-4 h-4 text-success"></i>
+            <span>Audio-only fluency metrics • No facial emotion or personality inference</span>
+        </div>
+
+        <div class="d-flex align-items-center gap-3">
+            <!-- Start / Stop Mic (STT + Audio) -->
+            <button class="dock-btn" id="btn-mic" onclick="toggleMicrophone()" title="Start/Stop Microphone">
+                <i data-lucide="mic" class="w-5 h-5" id="icon-mic"></i>
+            </button>
+
+            <!-- Mute / Unmute Audio Track -->
+            <button class="dock-btn" id="btn-mute" onclick="toggleMute()" title="Mute/Unmute">
+                <i data-lucide="volume-2" class="w-5 h-5" id="icon-mute"></i>
+            </button>
+
+            <!-- Enable / Disable Camera -->
+            <button class="dock-btn" id="btn-cam" onclick="toggleCamera()" title="Enable/Disable Camera">
+                <i data-lucide="video" class="w-5 h-5" id="icon-cam"></i>
+            </button>
+
+            <!-- Start / Stop Recording (Consent Required) -->
+            <button class="dock-btn" id="btn-record" onclick="handleRecordClick()" title="Start/Stop Recording">
+                <i data-lucide="disc" class="w-5 h-5" id="icon-record"></i>
+            </button>
+
+            <!-- Speaker Volume -->
+            <div class="d-none d-sm-flex align-items-center gap-2 px-2 py-1 rounded-pill border border-secondary bg-dark">
+                <i data-lucide="volume-1" class="w-4 h-4 text-secondary"></i>
+                <input type="range" class="volume-slider" id="speaker-volume" min="0" max="1" step="0.05" value="0.9" title="Speaker Volume">
+            </div>
+        </div>
+
+        <div>
+            <button class="btn-end-call" onclick="endInterview()">
+                <i data-lucide="phone-off" class="w-4 h-4"></i>
+                <span>End Interview</span>
+            </button>
+        </div>
+    </footer>
+
+    <!-- RECORDING CONSENT MODAL -->
+    <div class="modal fade" id="consentModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content bg-dark text-white border-secondary rounded-4">
+                <div class="modal-header border-secondary">
+                    <h5 class="modal-title fw-bold d-flex align-items-center gap-2">
+                        <i data-lucide="shield-alert" class="w-5 h-5 text-warning"></i>
+                        Recording Consent Required
+                    </h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body text-secondary small">
+                    <p class="text-light mb-2">Before starting the session recording, please confirm that you consent to:</p>
+                    <ul class="mb-3">
+                        <li>Recording your local microphone audio and camera video during this mock interview.</li>
+                        <li>Processing your speech transcript for speaking pace, pause detection, and clarity feedback.</li>
+                    </ul>
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" id="consent-check">
+                        <label class="form-check-label text-light" for="consent-check">
+                            I understand and give consent to record this interview session.
+                        </label>
+                    </div>
+                </div>
+                <div class="modal-footer border-secondary">
+                    <button type="button" class="btn btn-outline-light btn-sm" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-danger btn-sm fw-semibold" onclick="confirmAndStartRecording()">Start Recording</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
     <script>
-        requireAuth();
+        lucide.createIcons();
 
-        const urlParams = new URLSearchParams(window.location.search);
-        const subjectId = urlParams.get('subject_id') || 1;
-        const topicId = urlParams.get('topic_id');
-        const difficulty = urlParams.get('difficulty') || 'ALL';
-
-        let questions = [];
-        let currentIndex = 0;
-        let userAnswers = [];
-
-        async function fetchQuestions() {
-            try {
-                let url = `${API_BASE_URL}/interview/questions?subject_id=${subjectId}&difficulty=${difficulty}`;
-                if (topicId) url += `&topic_id=${topicId}`;
-
-                const res = await fetch(url);
-                questions = await res.json();
-
-                if (questions.length === 0) {
-                    alert("No questions available for this module.");
-                    window.location.href = "roles.html";
-                    return;
-                }
-
-                renderQuestion();
-            } catch (err) {
-                console.error("Failed to load questions", err);
+        // Questions data (placeholder for FastAPI /api/v1/interview/questions)
+        const questions = [
+            {
+                category: "Architecture",
+                text: "Walk me through how you would design a scalable front-end architecture for a real-time collaborative dashboard."
+            },
+            {
+                category: "Performance",
+                text: "How do you diagnose and resolve rendering bottlenecks and memory leaks in a complex single-page application?"
+            },
+            {
+                category: "System Design",
+                text: "How would you handle optimistic UI updates and conflict resolution when multiple users edit the same resource offline?"
+            },
+            {
+                category: "Behavioral",
+                text: "Tell me about a time you had to push back on a technical decision during a tight release cycle."
             }
+        ];
+
+        let qIndex = 0;
+        let mediaStream = null;
+        let mediaRecorder = null;
+        let recordedChunks = [];
+        let isMicActive = false;
+        let isMuted = false;
+        let isCamActive = false;
+        let isRecording = false;
+        let consentGranted = false;
+
+        // Timers & Speech telemetry
+        let totalSeconds = 30 * 60;
+        let recSeconds = 0;
+        let recInterval = null;
+        let speakingSeconds = 0;
+        let speakingInterval = null;
+        let wordCount = 0;
+        let pauseCount = 0;
+        let lastSpeechAt = null;
+        let speechRecognition = null;
+        let audioCtx = null;
+        let analyser = null;
+        let audioMonitorRAF = null;
+
+        let consentModal = null;
+
+        document.addEventListener('DOMContentLoaded', () => {
+            consentModal = new bootstrap.Modal(document.getElementById('consentModal'));
+            startInterviewTimer();
+            initMediaDevices();
+            initSpeechRecognition();
+        });
+
+        function startInterviewTimer() {
+            setInterval(() => {
+                if (totalSeconds <= 0) return;
+                totalSeconds--;
+                const m = String(Math.floor(totalSeconds / 60)).padStart(2, '0');
+                const s = String(totalSeconds % 60).padStart(2, '0');
+                document.getElementById('interview-timer').textContent = `${m}:${s}`;
+            }, 1000);
         }
 
-        function renderQuestion() {
-            const q = questions[currentIndex];
-            document.getElementById('question-tracker').innerText = `Question ${currentIndex + 1} of ${questions.length}`;
-            document.getElementById('diff-badge').innerText = q.difficulty;
-            document.getElementById('question-text').innerText = q.question;
-
-            const optsContainer = document.getElementById('options-container');
-            optsContainer.innerHTML = '';
-
-            Object.entries(q.options).forEach(([key, val]) => {
-                const btn = document.createElement('button');
-                btn.className = 'option-btn';
-                btn.innerText = `${key}: ${val}`;
-                btn.onclick = () => selectOption(key, btn);
-                optsContainer.appendChild(btn);
-            });
-
-            const nextBtn = document.getElementById('next-submit-btn');
-            if (currentIndex === questions.length - 1) {
-                nextBtn.innerText = "Submit Assessment";
-                nextBtn.style.background = "#16a34a";
-            } else {
-                nextBtn.innerText = "Next Question";
-                nextBtn.style.background = "#2563eb";
-            }
+        function showDeviceError(msg) {
+            const banner = document.getElementById('device-error-banner');
+            document.getElementById('device-error-text').textContent = msg;
+            banner.classList.remove('d-none');
         }
 
-        let currentSelectedOption = null;
-
-        function selectOption(key, element) {
-            document.querySelectorAll('.option-btn').forEach(b => b.classList.remove('selected'));
-            element.classList.add('selected');
-            currentSelectedOption = key;
+        function hideDeviceError() {
+            document.getElementById('device-error-banner').classList.add('d-none');
         }
 
-        function skipQuestion() {
-            recordAnswer("SKIPPED");
-            advanceNext();
+        function setPermissionPill(id, label, state) {
+            const el = document.getElementById(id);
+            const icon = id.includes('mic') ? 'mic' : 'video';
+            const colorClass = state === 'granted' ? 'text-success' : state === 'denied' ? 'text-danger' : 'text-warning';
+            const text = state === 'granted' ? 'Allowed' : state === 'denied' ? 'Blocked' : 'Pending';
+            el.innerHTML = `<i data-lucide="${icon}" class="w-3 h-3 ${colorClass}"></i> ${label}: ${text}`;
+            lucide.createIcons();
         }
 
-        function nextOrSubmit() {
-            if (!currentSelectedOption) {
-                alert("Please select an answer or click Skip Question.");
+        async function initMediaDevices() {
+            hideDeviceError();
+            if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+                showDeviceError('Your browser does not support camera and microphone access.');
                 return;
             }
-            recordAnswer(currentSelectedOption);
-            advanceNext();
-        }
-
-        function recordAnswer(opt) {
-            const q = questions[currentIndex];
-            userAnswers.push({
-                question_id: q.question_id,
-                selected_option: opt,
-                difficulty: q.difficulty
-            });
-            currentSelectedOption = null;
-        }
-
-        function advanceNext() {
-            if (currentIndex < questions.length - 1) {
-                currentIndex++;
-                renderQuestion();
-            } else {
-                submitAssessment();
-            }
-        }
-
-        async function submitAssessment() {
-            const token = localStorage.getItem("token");
-            const payload = {
-                subject_id: parseInt(subjectId),
-                topic_id: topicId ? parseInt(topicId) : null,
-                difficulty: difficulty,
-                answers: userAnswers
-            };
-
             try {
-                const res = await fetch(`${API_BASE_URL}/interview/submit`, {
-                    method: 'POST',
-                    headers: { 
-                        'Content-Type': 'application/json',
-                        'Authorization': `Bearer ${token}`
-                    },
-                    body: JSON.stringify(payload)
-                });
-
-                if (!res.ok) {
-                    throw new Error("Failed to submit results");
-                }
-
-                const result = await res.json();
-
-                document.getElementById('test-screen').style.display = 'none';
-                document.getElementById('result-screen').style.display = 'block';
-
-                document.getElementById('final-percentage').innerText = `${result.percentage}%`;
-                document.getElementById('overall-total').innerText = `${result.overall_score} / ${result.total_questions}`;
-                document.getElementById('basic-score').innerText = result.breakdown.basic;
-                document.getElementById('skipped-score').innerText = result.skipped_questions;
-
+                mediaStream = await navigator.mediaDevices.getUserMedia({ video: true, audio: true });
+                const videoEl = document.getElementById('candidate-video');
+                videoEl.srcObject = mediaStream;
+                isCamActive = true;
+                isMicActive = true;
+                document.getElementById('pip-fallback').classList.add('d-none');
+                setPermissionPill('mic-perm-pill', 'Mic', 'granted');
+                setPermissionPill('cam-perm-pill', 'Camera', 'granted');
+                startAudioLevelMonitor(mediaStream);
             } catch (err) {
-                alert('Error submitting assessment. Redirecting to dashboard.');
-                window.location.href = '../index.html';
+                const denied = err.name === 'NotAllowedError' || err.name === 'PermissionDeniedError';
+                setPermissionPill('mic-perm-pill', 'Mic', denied ? 'denied' : 'pending');
+                setPermissionPill('cam-perm-pill', 'Camera', denied ? 'denied' : 'pending');
+                document.getElementById('pip-fallback-text').textContent = denied ? 'Permission Blocked' : 'Device Unavailable';
+                showDeviceError(`Device access error: ${err.message || 'Check your browser camera/mic permissions.'}`);
             }
         }
 
-        fetchQuestions();
+        function startAudioLevelMonitor(stream) {
+            try {
+                audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                const source = audioCtx.createMediaStreamSource(stream);
+                analyser = audioCtx.createAnalyser();
+                analyser.fftSize = 256;
+                source.connect(analyser);
+                const data = new Uint8Array(analyser.frequencyBinCount);
+
+                const checkLevel = () => {
+                    analyser.getByteFrequencyData(data);
+                    const avg = data.reduce((a, b) => a + b, 0) / data.length;
+                    const clarityPct = Math.min(100, Math.round((avg / 90) * 100));
+                    const bar = document.getElementById('clarity-bar');
+                    bar.style.width = `${isMuted || !isMicActive ? 0 : clarityPct}%`;
+                    bar.style.backgroundColor = clarityPct > 45 ? '#16A34A' : clarityPct > 15 ? '#F59E0B' : '#64748B';
+                    document.getElementById('clarity-label').textContent = `${isMuted || !isMicActive ? 0 : clarityPct}%`;
+
+                    const silencePill = document.getElementById('silence-pill');
+                    if (isMicActive && !isMuted) {
+                        if (clarityPct > 12) {
+                            lastSpeechAt = Date.now();
+                            silencePill.innerHTML = `<i data-lucide="activity" class="w-3 h-3 text-success"></i> Audio: Speaking`;
+                        } else if (lastSpeechAt && Date.now() - lastSpeechAt > 2800) {
+                            pauseCount++;
+                            lastSpeechAt = Date.now();
+                            document.getElementById('pause-count').textContent = `${pauseCount} pause${pauseCount === 1 ? '' : 's'}`;
+                            silencePill.innerHTML = `<i data-lucide="pause-circle" class="w-3 h-3 text-warning"></i> Audio: Silence detected`;
+                        }
+                    }
+                    lucide.createIcons();
+                    audioMonitorRAF = requestAnimationFrame(checkLevel);
+                };
+                checkLevel();
+            } catch (e) {
+                console.warn('Web Audio API unavailable:', e);
+            }
+        }
+
+        function initSpeechRecognition() {
+            const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+            if (!SR) {
+                document.getElementById('stt-badge').textContent = 'STT Unsupported';
+                return;
+            }
+            speechRecognition = new SR();
+            speechRecognition.continuous = true;
+            speechRecognition.interimResults = true;
+            speechRecognition.lang = 'en-IN';
+
+            speechRecognition.onstart = () => {
+                document.getElementById('stt-badge').textContent = 'STT Listening';
+                document.getElementById('stt-badge').className = 'badge bg-success bg-opacity-25 border border-success text-success';
+            };
+            speechRecognition.onend = () => {
+                document.getElementById('stt-badge').textContent = 'STT Idle';
+                document.getElementById('stt-badge').className = 'badge bg-dark border border-secondary text-secondary';
+            };
+            speechRecognition.onresult = (event) => {
+                let finalText = '';
+                for (let i = event.resultIndex; i < event.results.length; i++) {
+                    if (event.results[i].isFinal) {
+                        finalText += event.results[i][0].transcript + ' ';
+                    }
+                }
+                if (finalText.trim()) {
+                    appendTranscript('user', finalText.trim());
+                    updateSpeechMetrics(finalText.trim());
+                }
+            };
+        }
+
+        function updateSpeechMetrics(text) {
+            const words = text.split(/\s+/).filter(Boolean).length;
+            wordCount += words;
+            const mins = Math.max(speakingSeconds / 60, 0.1);
+            const wpm = Math.round(wordCount / mins);
+            document.getElementById('speaking-pace').textContent = `${wpm} WPM`;
+
+            let feedback = 'Balanced pace';
+            if (wpm > 165) feedback = 'Slightly fast';
+            else if (wpm < 95 && speakingSeconds > 8) feedback = 'Slow / deliberate';
+            document.getElementById('fluency-note').textContent = feedback;
+        }
+
+        function appendTranscript(role, text) {
+            const feed = document.getElementById('transcript-feed');
+            const div = document.createElement('div');
+            div.className = `transcript-bubble ${role}`;
+            const label = role === 'ai' ? 'Aria (AI Interviewer)' : 'You (Candidate)';
+            const labelClass = role === 'ai' ? 'text-primary' : 'text-success';
+            div.innerHTML = `<div class="fw-bold ${labelClass} small mb-1">${label}</div><div>${text}</div>`;
+            feed.appendChild(div);
+            feed.scrollTop = feed.scrollHeight;
+        }
+
+        function toggleMicrophone() {
+            const btn = document.getElementById('btn-mic');
+            const icon = document.getElementById('icon-mic');
+            if (!mediaStream) {
+                initMediaDevices();
+                return;
+            }
+            const audioTracks = mediaStream.getAudioTracks();
+            isMicActive = !isMicActive;
+            audioTracks.forEach(t => t.enabled = isMicActive && !isMuted);
+
+            btn.classList.toggle('off', !isMicActive);
+            icon.setAttribute('data-lucide', isMicActive ? 'mic' : 'mic-off');
+            lucide.createIcons();
+
+            if (isMicActive && !isMuted) {
+                if (!speakingInterval) {
+                    speakingInterval = setInterval(() => {
+                        speakingSeconds++;
+                        const m = String(Math.floor(speakingSeconds / 60)).padStart(2, '0');
+                        const s = String(speakingSeconds % 60).padStart(2, '0');
+                        document.getElementById('speaking-duration').textContent = `${m}:${s}`;
+                    }, 1000);
+                }
+                try { speechRecognition && speechRecognition.start(); } catch (_) {}
+            } else {
+                clearInterval(speakingInterval);
+                speakingInterval = null;
+                try { speechRecognition && speechRecognition.stop(); } catch (_) {}
+            }
+        }
+
+        function toggleMute() {
+            isMuted = !isMuted;
+            if (mediaStream) {
+                mediaStream.getAudioTracks().forEach(t => t.enabled = isMicActive && !isMuted);
+            }
+            const btn = document.getElementById('btn-mute');
+            const icon = document.getElementById('icon-mute');
+            btn.classList.toggle('off', isMuted);
+            icon.setAttribute('data-lucide', isMuted ? 'volume-x' : 'volume-2');
+            lucide.createIcons();
+        }
+
+        function toggleCamera() {
+            if (!mediaStream) {
+                initMediaDevices();
+                return;
+            }
+            isCamActive = !isCamActive;
+            mediaStream.getVideoTracks().forEach(t => t.enabled = isCamActive);
+            document.getElementById('pip-fallback').classList.toggle('d-none', isCamActive);
+            const btn = document.getElementById('btn-cam');
+            const icon = document.getElementById('icon-cam');
+            btn.classList.toggle('off', !isCamActive);
+            icon.setAttribute('data-lucide', isCamActive ? 'video' : 'video-off');
+            lucide.createIcons();
+        }
+
+        function handleRecordClick() {
+            if (isRecording) {
+                stopRecording();
+                return;
+            }
+            if (!consentGranted) {
+                consentModal.show();
+                return;
+            }
+            startRecording();
+        }
+
+        function confirmAndStartRecording() {
+            if (!document.getElementById('consent-check').checked) {
+                alert('Please check the consent box to begin recording.');
+                return;
+            }
+            consentGranted = true;
+            consentModal.hide();
+            startRecording();
+        }
+
+        function startRecording() {
+            if (!mediaStream) {
+                showDeviceError('Connect your camera/microphone before starting a recording.');
+                return;
+            }
+            try {
+                recordedChunks = [];
+                mediaRecorder = new MediaRecorder(mediaStream);
+                mediaRecorder.ondataavailable = (e) => {
+                    if (e.data.size > 0) recordedChunks.push(e.data);
+                };
+                mediaRecorder.start();
+                isRecording = true;
+                document.getElementById('btn-record').classList.add('recording');
+                document.getElementById('rec-badge').classList.remove('d-none');
+                recSeconds = 0;
+                recInterval = setInterval(() => {
+                    recSeconds++;
+                    const m = String(Math.floor(recSeconds / 60)).padStart(2, '0');
+                    const s = String(recSeconds % 60).padStart(2, '0');
+                    document.getElementById('rec-timer').textContent = `${m}:${s}`;
+                }, 1000);
+            } catch (err) {
+                showDeviceError('Could not start recording: ' + err.message);
+            }
+        }
+
+        function stopRecording() {
+            if (mediaRecorder && mediaRecorder.state !== 'inactive') {
+                mediaRecorder.stop();
+            }
+            isRecording = false;
+            clearInterval(recInterval);
+            document.getElementById('btn-record').classList.remove('recording');
+            document.getElementById('rec-badge').classList.add('d-none');
+        }
+
+        function playCurrentQuestion() {
+            const q = questions[qIndex];
+            const ring = document.getElementById('ai-avatar-ring');
+            const bars = document.getElementById('ai-sound-bars');
+            const state = document.getElementById('ai-state-label');
+            const volume = parseFloat(document.getElementById('speaker-volume').value || '0.9');
+
+            ring.classList.add('speaking');
+            bars.classList.add('speaking');
+            state.textContent = 'Aria is speaking…';
+
+            // Placeholder hook for backend AI TTS audio stream (/api/v1/interview/tts)
+            if ('speechSynthesis' in window) {
+                window.speechSynthesis.cancel();
+                const utt = new SpeechSynthesisUtterance(q.text);
+                utt.volume = volume;
+                utt.onend = () => {
+                    ring.classList.remove('speaking');
+                    bars.classList.remove('speaking');
+                    state.textContent = 'Listening for your answer';
+                };
+                window.speechSynthesis.speak(utt);
+            } else {
+                setTimeout(() => {
+                    ring.classList.remove('speaking');
+                    bars.classList.remove('speaking');
+                    state.textContent = 'Listening for your answer';
+                }, 3500);
+            }
+        }
+
+        function nextQuestion() {
+            if (qIndex < questions.length - 1) {
+                qIndex++;
+                const q = questions[qIndex];
+                const pct = Math.round(((qIndex + 1) / questions.length) * 100);
+                document.getElementById('q-index-badge').textContent = `Question ${qIndex + 1} / ${questions.length}`;
+                document.getElementById('q-category').textContent = q.category;
+                document.getElementById('question-display').textContent = `"${q.text}"`;
+                document.getElementById('q-progress-text').textContent = `Question ${qIndex + 1} of ${questions.length} • Progress ${pct}%`;
+                document.getElementById('question-progress-bar').style.width = `${pct}%`;
+                appendTranscript('ai', q.text);
+                playCurrentQuestion();
+            } else {
+                endInterview();
+            }
+        }
+
+        function endInterview() {
+            if (!confirm('Are you sure you want to end this voice & video interview?')) return;
+            stopRecording();
+            if (audioMonitorRAF) cancelAnimationFrame(audioMonitorRAF);
+            if (mediaStream) mediaStream.getTracks().forEach(t => t.stop());
+            if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+            window.location.href = 'candidate-dashboard.html';
+        }
     </script>
 </body>
 </html>

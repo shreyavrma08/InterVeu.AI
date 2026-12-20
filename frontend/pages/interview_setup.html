@@ -1,0 +1,724 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>InterVue.AI - Interview Setup & Configuration</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #4F46E5;
+            --primary-hover: #4338CA;
+            --secondary: #111827;
+            --bg-color: #F8FAFC;
+            --card-bg: #FFFFFF;
+            --text-primary: #111827;
+            --text-secondary: #64748B;
+            --success: #16A34A;
+            --warning: #F59E0B;
+            --error: #EF4444;
+            --border-color: #E2E8F0;
+            --sidebar-width: 260px;
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-primary);
+            overflow-x: hidden;
+        }
+
+        .app-container {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* Sidebar Styling */
+        .sidebar {
+            width: var(--sidebar-width);
+            background-color: #FFFFFF;
+            border-right: 1px solid var(--border-color);
+            display: flex;
+            flex-direction: column;
+            position: fixed;
+            top: 0;
+            bottom: 0;
+            left: 0;
+            z-index: 100;
+            transition: transform 0.3s ease;
+        }
+
+        .sidebar-brand {
+            padding: 24px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .brand-icon {
+            width: 36px;
+            height: 36px;
+            background: linear-gradient(135deg, var(--primary), #818CF8);
+            color: #ffffff;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 12px rgba(79, 70, 229, 0.25);
+        }
+
+        .sidebar-menu {
+            padding: 16px 12px;
+            overflow-y: auto;
+            flex-grow: 1;
+        }
+
+        .nav-category {
+            font-size: 0.75rem;
+            font-weight: 700;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            padding: 12px 12px 6px;
+        }
+
+        .nav-item-link {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 10px 12px;
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-size: 0.875rem;
+            font-weight: 500;
+            border-radius: 8px;
+            transition: all 0.2s ease;
+            margin-bottom: 2px;
+        }
+
+        .nav-item-link:hover {
+            background-color: #F1F5F9;
+            color: var(--text-primary);
+        }
+
+        .nav-item-link.active {
+            background-color: #EEF2FF;
+            color: var(--primary);
+            font-weight: 600;
+        }
+
+        /* Top Navbar */
+        .topbar {
+            height: 70px;
+            background-color: #FFFFFF;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 32px;
+            position: fixed;
+            top: 0;
+            right: 0;
+            left: var(--sidebar-width);
+            z-index: 90;
+            transition: left 0.3s ease;
+        }
+
+        /* Main Content */
+        .main-content {
+            margin-left: var(--sidebar-width);
+            margin-top: 70px;
+            padding: 32px;
+            width: calc(100% - var(--sidebar-width));
+            transition: margin-left 0.3s ease, width 0.3s ease;
+        }
+
+        .section-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 24px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.02);
+            margin-bottom: 24px;
+        }
+
+        /* Selectable Custom Cards */
+        .select-card {
+            border: 2px solid var(--border-color);
+            border-radius: 12px;
+            padding: 16px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            background: #FFFFFF;
+            height: 100%;
+        }
+
+        .select-card:hover {
+            border-color: #CBD5E1;
+            transform: translateY(-2px);
+        }
+
+        .select-card.selected {
+            border-color: var(--primary);
+            background-color: #EEF2FF;
+            box-shadow: 0 0 0 1px var(--primary);
+        }
+
+        .select-card-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            background: #F1F5F9;
+            color: var(--secondary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 12px;
+            transition: all 0.2s;
+        }
+
+        .select-card.selected .select-card-icon {
+            background: var(--primary);
+            color: #FFFFFF;
+        }
+
+        /* Mode Selection Pills */
+        .mode-card {
+            border: 2px solid var(--border-color);
+            border-radius: 12px;
+            padding: 16px;
+            cursor: pointer;
+            text-align: center;
+            transition: all 0.2s ease;
+        }
+
+        .mode-card:hover { border-color: #CBD5E1; }
+
+        .mode-card.selected {
+            border-color: var(--primary);
+            background: #EEF2FF;
+            color: var(--primary);
+            font-weight: 700;
+        }
+
+        /* Skill Tags */
+        .skill-chip {
+            background: #F1F5F9;
+            color: var(--text-primary);
+            font-size: 0.8rem;
+            font-weight: 600;
+            padding: 4px 10px;
+            border-radius: 20px;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .skill-chip-remove {
+            cursor: pointer;
+            color: var(--text-secondary);
+        }
+        .skill-chip-remove:hover { color: var(--error); }
+
+        /* Sticky Summary Side Bar */
+        .summary-card {
+            position: sticky;
+            top: 94px;
+            background: #FFFFFF;
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 24px;
+            box-shadow: 0 4px 14px rgba(0,0,0,0.03);
+        }
+
+        .form-switch .form-check-input:checked {
+            background-color: var(--primary);
+            border-color: var(--primary);
+        }
+
+        @media (max-width: 991px) {
+            .sidebar { transform: translateX(-100%); }
+            .sidebar.show { transform: translateX(0); }
+            .topbar { left: 0; width: 100%; }
+            .main-content { margin-left: 0; width: 100%; padding: 20px; }
+            .summary-card { position: static; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="app-container">
+        <!-- SIDEBAR NAVIGATION -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-brand">
+                <div class="brand-icon">
+                    <i data-lucide="cpu" class="w-5 h-5"></i>
+                </div>
+                <span class="fw-bold fs-5 text-dark">InterVue<span style="color: var(--primary);">.AI</span></span>
+            </div>
+            
+            <div class="sidebar-menu">
+                <div class="nav-category">Main Menu</div>
+                <a href="#" class="nav-item-link"><i data-lucide="layout-dashboard" class="w-4 h-4"></i> Dashboard</a>
+                <a href="#" class="nav-item-link"><i data-lucide="user" class="w-4 h-4"></i> My Profile</a>
+                <a href="#" class="nav-item-link active"><i data-lucide="video" class="w-4 h-4"></i> AI Interviews</a>
+                
+                <div class="nav-category">Assessments</div>
+                <a href="#" class="nav-item-link"><i data-lucide="code" class="w-4 h-4"></i> Coding Assessment</a>
+                <a href="#" class="nav-item-link"><i data-lucide="brain-circuit" class="w-4 h-4"></i> Aptitude Tests</a>
+
+                <div class="nav-category">Account</div>
+                <a href="#" class="nav-item-link"><i data-lucide="settings" class="w-4 h-4"></i> Settings</a>
+                <a href="#" class="nav-item-link text-danger"><i data-lucide="log-out" class="w-4 h-4"></i> Log out</a>
+            </div>
+        </aside>
+
+        <!-- TOP NAVBAR -->
+        <header class="topbar">
+            <div class="d-flex align-items-center gap-3">
+                <button class="btn btn-light d-lg-none" onclick="toggleSidebar()">
+                    <i data-lucide="menu" class="w-5 h-5"></i>
+                </button>
+                <h6 class="fw-bold mb-0 text-dark">Mock Interview Workspace Setup</h6>
+            </div>
+
+            <div class="d-flex align-items-center gap-3">
+                <div class="dropdown">
+                    <a href="#" class="d-flex align-items-center gap-2 text-decoration-none dropdown-toggle text-dark" data-bs-toggle="dropdown">
+                        <img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&q=80&w=120" class="rounded-circle" width="36" height="36" alt="Avatar">
+                        <div class="d-none d-md-block text-start">
+                            <div class="fw-semibold small lh-1">Sarah Jenkins</div>
+                            <span class="text-secondary" style="font-size: 0.75rem;">Candidate</span>
+                        </div>
+                    </a>
+                    <ul class="dropdown-menu dropdown-menu-end border-0 shadow-sm mt-2">
+                        <li><a class="dropdown-item text-danger" href="#"><i data-lucide="log-out" class="w-4 h-4 me-2"></i> Log out</a></li>
+                    </ul>
+                </div>
+            </div>
+        </header>
+
+        <!-- MAIN CONTENT AREA -->
+        <main class="main-content">
+            
+            <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4">
+                <div>
+                    <h4 class="fw-bold mb-1">Customize Your AI Interview</h4>
+                    <p class="text-secondary small mb-0">Configure your parameters, interview persona, difficulty, and target role context.</p>
+                </div>
+            </div>
+
+            <form id="setup-form" onsubmit="handleStartInterview(event)">
+                <div class="row g-4">
+                    
+                    <!-- LEFT COLUMN: CONFIGURATION STEPS -->
+                    <div class="col-12 col-xl-8">
+                        
+                        <!-- SECTION 1: INTERVIEW TYPE -->
+                        <div class="section-card">
+                            <div class="d-flex align-items-center gap-2 mb-3">
+                                <span class="badge bg-primary rounded-circle p-2 d-inline-flex justify-content-center align-items-center" style="width:24px; height:24px;">1</span>
+                                <h6 class="fw-bold mb-0">Select Interview Type</h6>
+                            </div>
+
+                            <div class="row g-3">
+                                <div class="col-6 col-md-4">
+                                    <div class="select-card selected" onclick="selectType('Technical', this)">
+                                        <div class="select-card-icon"><i data-lucide="code-2" class="w-5 h-5"></i></div>
+                                        <div class="fw-bold small text-dark mb-1">Technical</div>
+                                        <div class="text-secondary" style="font-size:0.75rem;">System design, architecture, frameworks</div>
+                                    </div>
+                                </div>
+                                <div class="col-6 col-md-4">
+                                    <div class="select-card" onclick="selectType('HR & General', this)">
+                                        <div class="select-card-icon"><i data-lucide="users" class="w-5 h-5"></i></div>
+                                        <div class="fw-bold small text-dark mb-1">HR & General</div>
+                                        <div class="text-secondary" style="font-size:0.75rem;">Culture fit, career goals, background</div>
+                                    </div>
+                                </div>
+                                <div class="col-6 col-md-4">
+                                    <div class="select-card" onclick="selectType('Behavioral', this)">
+                                        <div class="select-card-icon"><i data-lucide="message-square" class="w-5 h-5"></i></div>
+                                        <div class="fw-bold small text-dark mb-1">Behavioral</div>
+                                        <div class="text-secondary" style="font-size:0.75rem;">STAR method questions, conflict & leadership</div>
+                                    </div>
+                                </div>
+                                <div class="col-6 col-md-4">
+                                    <div class="select-card" onclick="selectType('Coding Lab', this)">
+                                        <div class="select-card-icon"><i data-lucide="terminal" class="w-5 h-5"></i></div>
+                                        <div class="fw-bold small text-dark mb-1">Coding Challenge</div>
+                                        <div class="text-secondary" style="font-size:0.75rem;">Live algorithmic problem solving</div>
+                                    </div>
+                                </div>
+                                <div class="col-6 col-md-4">
+                                    <div class="select-card" onclick="selectType('Communication', this)">
+                                        <div class="select-card-icon"><i data-lucide="mic" class="w-5 h-5"></i></div>
+                                        <div class="fw-bold small text-dark mb-1">Communication</div>
+                                        <div class="text-secondary" style="font-size:0.75rem;">Articulation, fluency, clarity audit</div>
+                                    </div>
+                                </div>
+                                <div class="col-6 col-md-4">
+                                    <div class="select-card" onclick="selectType('Mixed Round', this)">
+                                        <div class="select-card-icon"><i data-lucide="layers" class="w-5 h-5"></i></div>
+                                        <div class="fw-bold small text-dark mb-1">Mixed Full Assessment</div>
+                                        <div class="text-secondary" style="font-size:0.75rem;">End-to-end multi-domain simulation</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- SECTION 2: JOB DETAILS -->
+                        <div class="section-card">
+                            <div class="d-flex align-items-center gap-2 mb-3">
+                                <span class="badge bg-primary rounded-circle p-2 d-inline-flex justify-content-center align-items-center" style="width:24px; height:24px;">2</span>
+                                <h6 class="fw-bold mb-0">Target Job Context</h6>
+                            </div>
+
+                            <div class="row g-3 mb-3">
+                                <div class="col-md-6">
+                                    <label class="form-label small fw-semibold">Target Job Role <span class="text-danger">*</span></label>
+                                    <input type="text" class="form-control" id="target-role" value="Senior Frontend Engineer" required oninput="updateSummary()">
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label small fw-semibold">Target Company (Optional)</label>
+                                    <input type="text" class="form-control" id="target-company" placeholder="e.g. Google, Stripe, Meta" oninput="updateSummary()">
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label small fw-semibold">Experience Level</label>
+                                    <select class="form-select" id="exp-level" onchange="updateSummary()">
+                                        <option value="Entry Level (0-2 Yrs)">Entry Level (0-2 Yrs)</option>
+                                        <option value="Mid Level (3-5 Yrs)">Mid Level (3-5 Yrs)</option>
+                                        <option value="Senior Level (5-8 Yrs)" selected>Senior Level (5-8 Yrs)</option>
+                                        <option value="Lead / Staff (8+ Yrs)">Lead / Staff (8+ Yrs)</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label small fw-semibold">Required Focus Skills</label>
+                                    <div class="input-group">
+                                        <input type="text" class="form-control" id="skill-input" placeholder="Add skill (e.g. React, SQL)">
+                                        <button type="button" class="btn btn-outline-primary" onclick="addSkillChip()">Add</button>
+                                    </div>
+                                    <div class="d-flex flex-wrap gap-2 mt-2" id="skill-chips-container">
+                                        <span class="skill-chip">React.js <i data-lucide="x" class="w-3 h-3 skill-chip-remove" onclick="this.parentElement.remove()"></i></span>
+                                        <span class="skill-chip">TypeScript <i data-lucide="x" class="w-3 h-3 skill-chip-remove" onclick="this.parentElement.remove()"></i></span>
+                                        <span class="skill-chip">System Design <i data-lucide="x" class="w-3 h-3 skill-chip-remove" onclick="this.parentElement.remove()"></i></span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div>
+                                <label class="form-label small fw-semibold">Paste Job Description (Optional for custom tailored questions)</label>
+                                <textarea class="form-control" id="job-desc" rows="3" placeholder="Paste full JD text here to let AI tailor domain questions specifically..."></textarea>
+                            </div>
+                        </div>
+
+                        <!-- SECTION 3: INTERVIEW PARAMETERS & PERSONA -->
+                        <div class="section-card">
+                            <div class="d-flex align-items-center gap-2 mb-3">
+                                <span class="badge bg-primary rounded-circle p-2 d-inline-flex justify-content-center align-items-center" style="width:24px; height:24px;">3</span>
+                                <h6 class="fw-bold mb-0">Interview Parameters & AI Persona</h6>
+                            </div>
+
+                            <div class="row g-3 mb-3">
+                                <div class="col-md-4">
+                                    <label class="form-label small fw-semibold">Difficulty Level</label>
+                                    <select class="form-select" id="difficulty-select" onchange="updateSummary()">
+                                        <option value="Beginner">Beginner</option>
+                                        <option value="Intermediate">Intermediate</option>
+                                        <option value="Advanced" selected>Advanced</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="form-label small fw-semibold">Target Duration</label>
+                                    <select class="form-select" id="duration-select" onchange="updateSummary()">
+                                        <option value="15 Mins (Quick)">15 Minutes</option>
+                                        <option value="30 Mins (Standard)" selected>30 Minutes</option>
+                                        <option value="45 Mins (Comprehensive)">45 Minutes</option>
+                                        <option value="60 Mins (Marathon)">60 Minutes</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="form-label small fw-semibold">Interview Language</label>
+                                    <select class="form-select" id="lang-select">
+                                        <option value="English (US)" selected>English (US)</option>
+                                        <option value="English (UK)">English (UK)</option>
+                                        <option value="Spanish">Spanish</option>
+                                        <option value="German">German</option>
+                                        <option value="Hindi">Hindi</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <label class="form-label small fw-semibold">AI Interviewer Persona</label>
+                            <div class="row g-3">
+                                <div class="col-6 col-md-3">
+                                    <div class="select-card selected text-center p-3" onclick="selectPersona('Friendly & Encouraging', this)">
+                                        <i data-lucide="smile" class="w-6 h-6 text-success mx-auto mb-2"></i>
+                                        <div class="fw-bold small text-dark">Friendly</div>
+                                        <div class="text-secondary" style="font-size:0.7rem;">Encouraging tone</div>
+                                    </div>
+                                </div>
+                                <div class="col-6 col-md-3">
+                                    <div class="select-card text-center p-3" onclick="selectPersona('Strict & Rigorous', this)">
+                                        <i data-lucide="shield-alert" class="w-6 h-6 text-warning mx-auto mb-2"></i>
+                                        <div class="fw-bold small text-dark">Strict & Fast</div>
+                                        <div class="text-secondary" style="font-size:0.7rem;">Challenging pressure</div>
+                                    </div>
+                                </div>
+                                <div class="col-6 col-md-3">
+                                    <div class="select-card text-center p-3" onclick="selectPersona('Technical Deep Dive', this)">
+                                        <i data-lucide="cpu" class="w-6 h-6 text-primary mx-auto mb-2"></i>
+                                        <div class="fw-bold small text-dark">Tech Specialist</div>
+                                        <div class="text-secondary" style="font-size:0.7rem;">Deep code inspection</div>
+                                    </div>
+                                </div>
+                                <div class="col-6 col-md-3">
+                                    <div class="select-card text-center p-3" onclick="selectPersona('Executive HR', this)">
+                                        <i data-lucide="briefcase" class="w-6 h-6 text-info mx-auto mb-2"></i>
+                                        <div class="fw-bold small text-dark">Executive HR</div>
+                                        <div class="text-secondary" style="font-size:0.7rem;">Leadership & alignment</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- SECTION 4: INTERVIEW MODE -->
+                        <div class="section-card">
+                            <div class="d-flex align-items-center gap-2 mb-3">
+                                <span class="badge bg-primary rounded-circle p-2 d-inline-flex justify-content-center align-items-center" style="width:24px; height:24px;">4</span>
+                                <h6 class="fw-bold mb-0">Interaction Mode</h6>
+                            </div>
+
+                            <div class="row g-3">
+                                <div class="col-4">
+                                    <div class="mode-card selected" id="mode-video" onclick="selectMode('Video & Voice', this)">
+                                        <i data-lucide="video" class="w-6 h-6 d-block mx-auto mb-2"></i>
+                                        <span class="small fw-semibold">Video + Voice</span>
+                                    </div>
+                                </div>
+                                <div class="col-4">
+                                    <div class="mode-card" id="mode-audio" onclick="selectMode('Audio Only', this)">
+                                        <i data-lucide="mic" class="w-6 h-6 d-block mx-auto mb-2"></i>
+                                        <span class="small fw-semibold">Voice Audio</span>
+                                    </div>
+                                </div>
+                                <div class="col-4">
+                                    <div class="mode-card" id="mode-text" onclick="selectMode('Text Chat', this)">
+                                        <i data-lucide="message-square" class="w-6 h-6 d-block mx-auto mb-2"></i>
+                                        <span class="small fw-semibold">Text Chat</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- SECTION 5: ADVANCED AI OPTIONS -->
+                        <div class="section-card">
+                            <h6 class="fw-bold mb-3">Advanced AI Options</h6>
+                            
+                            <div class="row g-3">
+                                <div class="col-md-6">
+                                    <div class="form-check form-switch p-2 bg-light rounded-3 border ps-5">
+                                        <input class="form-check-input" type="checkbox" id="opt-adaptive" checked>
+                                        <label class="form-check-label small fw-semibold" for="opt-adaptive">
+                                            Adaptive Question Difficulty
+                                            <span class="d-block text-secondary" style="font-size:0.75rem;">Adjusts complexity based on answer quality</span>
+                                        </label>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="form-check form-switch p-2 bg-light rounded-3 border ps-5">
+                                        <input class="form-check-input" type="checkbox" id="opt-followup" checked>
+                                        <label class="form-check-label small fw-semibold" for="opt-followup">
+                                            AI Dynamic Follow-up Questions
+                                            <span class="d-block text-secondary" style="font-size:0.75rem;">Probes deeper into partial responses</span>
+                                        </label>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="form-check form-switch p-2 bg-light rounded-3 border ps-5">
+                                        <input class="form-check-input" type="checkbox" id="opt-hints" checked>
+                                        <label class="form-check-label small fw-semibold" for="opt-hints">
+                                            Enable On-demand AI Hints
+                                            <span class="d-block text-secondary" style="font-size:0.75rem;">Allows candidate to request 2 subtle hints</span>
+                                        </label>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="form-check form-switch p-2 bg-light rounded-3 border ps-5">
+                                        <input class="form-check-input" type="checkbox" id="opt-resume" checked>
+                                        <label class="form-check-label small fw-semibold" for="opt-resume">
+                                            Use Default Resume Context
+                                            <span class="d-block text-secondary" style="font-size:0.75rem;">Integrate Sarah_Jenkins_Senior_Frontend.pdf</span>
+                                        </label>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+
+                    <!-- RIGHT COLUMN: STICKY SUMMARY & LAUNCH -->
+                    <div class="col-12 col-xl-4">
+                        <div class="summary-card">
+                            <h6 class="fw-bold mb-3 d-flex align-items-center gap-2">
+                                <i data-lucide="sliders" class="w-4 h-4 text-primary"></i> Configuration Summary
+                            </h6>
+
+                            <div class="p-3 bg-light rounded-3 mb-3 border">
+                                <div class="d-flex justify-content-between border-bottom pb-2 mb-2">
+                                    <span class="text-secondary small">Interview Round</span>
+                                    <span class="fw-bold small text-primary" id="sum-type">Technical</span>
+                                </div>
+                                <div class="d-flex justify-content-between border-bottom pb-2 mb-2">
+                                    <span class="text-secondary small">Target Role</span>
+                                    <span class="fw-bold small text-dark" id="sum-role">Senior Frontend Engineer</span>
+                                </div>
+                                <div class="d-flex justify-content-between border-bottom pb-2 mb-2">
+                                    <span class="text-secondary small">Company</span>
+                                    <span class="fw-bold small text-dark" id="sum-company">Generic Tech Tier-1</span>
+                                </div>
+                                <div class="d-flex justify-content-between border-bottom pb-2 mb-2">
+                                    <span class="text-secondary small">Difficulty</span>
+                                    <span class="badge bg-warning-subtle text-warning border border-warning-subtle" id="sum-diff">Advanced</span>
+                                </div>
+                                <div class="d-flex justify-content-between border-bottom pb-2 mb-2">
+                                    <span class="text-secondary small">Duration</span>
+                                    <span class="fw-bold small text-dark" id="sum-duration">30 Minutes</span>
+                                </div>
+                                <div class="d-flex justify-content-between border-bottom pb-2 mb-2">
+                                    <span class="text-secondary small">AI Persona</span>
+                                    <span class="fw-bold small text-dark" id="sum-persona">Friendly & Encouraging</span>
+                                </div>
+                                <div class="d-flex justify-content-between">
+                                    <span class="text-secondary small">Mode</span>
+                                    <span class="fw-bold small text-success" id="sum-mode">Video + Voice</span>
+                                </div>
+                            </div>
+
+                            <div class="alert alert-info small py-2 mb-3">
+                                <i data-lucide="info" class="w-4 h-4 d-inline me-1"></i> Your camera & mic test will begin immediately after clicking start.
+                            </div>
+
+                            <button type="submit" class="btn btn-primary w-100 py-3 fw-bold rounded-3 d-flex align-items-center justify-content-center gap-2" style="background-color: var(--primary);">
+                                <span>Start Live AI Interview</span>
+                                <i data-lucide="arrow-right" class="w-5 h-5"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                </div>
+            </form>
+
+        </main>
+    </div>
+
+    <!-- Bootstrap 5 JS Bundle -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/bootstrap.bundle.min.js"></script>
+
+    <script>
+        lucide.createIcons();
+
+        // Dynamic State Object ready for FastAPI integration
+        let interviewPayload = {
+            interview_type: "Technical",
+            target_role: "Senior Frontend Engineer",
+            target_company: "",
+            experience_level: "Senior Level (5-8 Yrs)",
+            difficulty: "Advanced",
+            duration: "30 Mins (Standard)",
+            persona: "Friendly & Encouraging",
+            interaction_mode: "Video & Voice",
+            skills: ["React.js", "TypeScript", "System Design"],
+            adaptive_difficulty: true,
+            dynamic_followup: true,
+            hints_enabled: true,
+            use_resume: true
+        };
+
+        function selectType(type, cardEl) {
+            document.querySelectorAll('#setup-form .section-card:first-child .select-card').forEach(c => c.classList.remove('selected'));
+            cardEl.classList.add('selected');
+            interviewPayload.interview_type = type;
+            document.getElementById('sum-type').innerText = type;
+        }
+
+        function selectPersona(persona, cardEl) {
+            const parent = cardEl.closest('.row');
+            parent.querySelectorAll('.select-card').forEach(c => c.classList.remove('selected'));
+            cardEl.classList.add('selected');
+            interviewPayload.persona = persona;
+            document.getElementById('sum-persona').innerText = persona;
+        }
+
+        function selectMode(mode, cardEl) {
+            document.querySelectorAll('.mode-card').forEach(c => c.classList.remove('selected'));
+            cardEl.classList.add('selected');
+            interviewPayload.interaction_mode = mode;
+            document.getElementById('sum-mode').innerText = mode;
+        }
+
+        function addSkillChip() {
+            const input = document.getElementById('skill-input');
+            const val = input.value.trim();
+            if (val) {
+                interviewPayload.skills.push(val);
+                const container = document.getElementById('skill-chips-container');
+                const chip = document.createElement('span');
+                chip.className = 'skill-chip';
+                chip.innerHTML = `${val} <i data-lucide="x" class="w-3 h-3 skill-chip-remove" onclick="this.parentElement.remove()"></i>`;
+                container.appendChild(chip);
+                lucide.createIcons();
+                input.value = '';
+            }
+        }
+
+        function updateSummary() {
+            const role = document.getElementById('target-role').value || 'Senior Frontend Engineer';
+            const company = document.getElementById('target-company').value || 'Generic Tech Tier-1';
+            const diff = document.getElementById('difficulty-select').value;
+            const dur = document.getElementById('duration-select').value;
+
+            document.getElementById('sum-role').innerText = role;
+            document.getElementById('sum-company').innerText = company;
+            document.getElementById('sum-diff').innerText = diff;
+            document.getElementById('sum-duration').innerText = dur;
+
+            interviewPayload.target_role = role;
+            interviewPayload.target_company = company;
+            interviewPayload.difficulty = diff;
+            interviewPayload.duration = dur;
+        }
+
+        function handleStartInterview(e) {
+            e.preventDefault();
+            
+            // Validate setup input
+            if (!document.getElementById('target-role').value.trim()) {
+                alert("Please enter a target job role.");
+                return;
+            }
+
+            // Sync switches
+            interviewPayload.adaptive_difficulty = document.getElementById('opt-adaptive').checked;
+            interviewPayload.dynamic_followup = document.getElementById('opt-followup').checked;
+            interviewPayload.hints_enabled = document.getElementById('opt-hints').checked;
+            interviewPayload.use_resume = document.getElementById('opt-resume').checked;
+
+            console.log("Submitting FastAPI Payload:", JSON.stringify(interviewPayload, null, 2));
+            
+            // Simulate navigation to live interview room session
+            alert("Configuration saved! Launching live AI Interview Room...");
+        }
+
+        function toggleSidebar() {
+            document.getElementById('sidebar').classList.toggle('show');
+        }
+    </script>
+</body>
+</html>

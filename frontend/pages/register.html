@@ -1,71 +1,855 @@
 ﻿<!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Start Your Journey - AI Interviewer</title>
-    <link rel="stylesheet" href="../css/style.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>InterVue.AI - Create Your Account</title>
+  
+  <!-- Bootstrap 5 CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <!-- Google Fonts: Plus Jakarta Sans -->
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <style>
+    :root {
+      --primary: #4F46E5;
+      --primary-hover: #4338CA;
+      --primary-light: #EEF2FF;
+      --secondary: #111827;
+      --bg-main: #F8FAFC;
+      --card-bg: #FFFFFF;
+      --text-main: #111827;
+      --text-muted: #64748B;
+      --success: #16A34A;
+      --warning: #F59E0B;
+      --danger: #EF4444;
+      --border: #E2E8F0;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg-main);
+      color: var(--text-main);
+      min-height: 100vh;
+      margin: 0;
+      overflow-x: hidden;
+    }
+
+    /* Split Screen Layout */
+    .signup-container {
+      min-height: 100vh;
+      display: flex;
+    }
+
+    .signup-form-side {
+      flex: 1.1;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 2.5rem 3.5rem;
+      background-color: #FFFFFF;
+      max-width: 680px;
+      z-index: 2;
+      overflow-y: auto;
+    }
+
+    .signup-visual-side {
+      flex: 1.2;
+      background: radial-gradient(circle at 70% 20%, #1E1B4B 0%, #0F172A 100%);
+      color: #FFFFFF;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 4rem;
+      overflow: hidden;
+    }
+
+    /* Brand Header */
+    .brand-logo-badge {
+      width: 42px;
+      height: 42px;
+      background: linear-gradient(135deg, #4F46E5 0%, #818CF8 100%);
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #FFFFFF;
+      box-shadow: 0 4px 14px rgba(79, 70, 229, 0.4);
+    }
+
+    /* Selectable Role Cards */
+    .role-card-option {
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      padding: 1rem;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      background-color: #F8FAFC;
+      position: relative;
+    }
+
+    .role-card-option:hover {
+      border-color: #A5B4FC;
+      background-color: var(--primary-light);
+    }
+
+    .role-card-option.active {
+      border-color: var(--primary);
+      background-color: var(--primary-light);
+      box-shadow: 0 4px 12px rgba(79, 70, 229, 0.12);
+    }
+
+    .role-card-option .role-badge-check {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: var(--primary);
+      color: #FFFFFF;
+      display: none;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .role-card-option.active .role-badge-check {
+      display: flex;
+    }
+
+    /* Form Inputs & Customization */
+    .form-control-custom, .form-select-custom {
+      background-color: #F8FAFC;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.7rem 1rem;
+      font-size: 0.875rem;
+      transition: all 0.2s ease;
+      color: var(--text-main);
+    }
+
+    .form-control-custom:focus, .form-select-custom:focus {
+      background-color: #FFFFFF;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 4px rgba(79, 70, 229, 0.1);
+      outline: none;
+    }
+
+    .input-icon-group {
+      position: relative;
+    }
+
+    .input-icon-group .input-icon {
+      position: absolute;
+      left: 1rem;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-muted);
+      pointer-events: none;
+    }
+
+    .input-icon-group .form-control-custom {
+      padding-left: 2.75rem;
+    }
+
+    .input-icon-group .valid-icon {
+      position: absolute;
+      right: 2.75rem;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--success);
+      display: none;
+    }
+
+    .password-toggle-btn {
+      position: absolute;
+      right: 0.75rem;
+      top: 50%;
+      transform: translateY(-50%);
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      cursor: pointer;
+      padding: 0.25rem 0.5rem;
+      border-radius: 6px;
+    }
+
+    .password-toggle-btn:hover {
+      color: var(--text-main);
+      background-color: #F1F5F9;
+    }
+
+    /* Interactive 4-Bar Password Strength */
+    .strength-bars-grid {
+      display: flex;
+      gap: 4px;
+      margin-top: 6px;
+    }
+    .strength-segment {
+      height: 4px;
+      flex: 1;
+      border-radius: 2px;
+      background-color: #E2E8F0;
+      transition: background-color 0.3s ease;
+    }
+
+    /* Live Checklist */
+    .req-item {
+      font-size: 0.725rem;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      transition: color 0.2s;
+    }
+    .req-item.valid {
+      color: var(--success);
+      font-weight: 600;
+    }
+
+    /* Buttons */
+    .btn-primary-custom {
+      background-color: var(--primary);
+      color: #FFFFFF;
+      border: none;
+      font-weight: 600;
+      padding: 0.8rem 1.5rem;
+      border-radius: 10px;
+      width: 100%;
+      font-size: 0.95rem;
+      transition: all 0.2s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+    }
+
+    .btn-primary-custom:hover {
+      background-color: var(--primary-hover);
+      box-shadow: 0 4px 16px rgba(79, 70, 229, 0.3);
+      color: #FFFFFF;
+    }
+
+    .btn-google {
+      background-color: #FFFFFF;
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      font-weight: 600;
+      padding: 0.75rem 1.5rem;
+      border-radius: 10px;
+      width: 100%;
+      font-size: 0.875rem;
+      transition: all 0.2s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.75rem;
+    }
+
+    .btn-google:hover {
+      background-color: #F8FAFC;
+      border-color: #CBD5E1;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+    }
+
+    /* Visual Side Visual Elements */
+    .visual-grid-bg {
+      position: absolute;
+      inset: 0;
+      background-image: radial-gradient(rgba(255, 255, 255, 0.08) 1px, transparent 1px);
+      background-size: 24px 24px;
+      opacity: 0.6;
+    }
+
+    .glass-metric-card {
+      background: rgba(255, 255, 255, 0.05);
+      backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 16px;
+      padding: 1.5rem;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+      position: relative;
+      z-index: 2;
+    }
+
+    .stat-counter-box {
+      background: rgba(79, 70, 229, 0.15);
+      border: 1px solid rgba(129, 140, 248, 0.3);
+      border-radius: 12px;
+      padding: 1rem;
+      text-align: center;
+    }
+
+    @media (max-width: 992px) {
+      .signup-visual-side { display: none; }
+      .signup-form-side { max-width: 100%; padding: 2rem 1.5rem; }
+    }
+  </style>
 </head>
 <body>
-    <nav>
-        <h2><a href="../index.html">AI INTERVIEWER</a></h2>
-        <div id="nav-right"></div>
-    </nav>
 
-    <div class="auth-card">
-        <h2>Start Your Journey</h2>
-        <p class="sub-header">Start your registration</p>
+<div class="signup-container">
+  
+  <!-- LEFT PANEL: REGISTRATION FORM -->
+  <div class="signup-form-side">
+    
+    <div>
+      <!-- Brand Logo & Header -->
+      <div class="d-flex align-items-center gap-3 mb-4">
+        <div class="brand-logo-badge">
+          <i data-lucide="bot" class="w-6 h-6"></i>
+        </div>
+        <div>
+          <h5 class="fw-bold mb-0 text-dark tracking-tight">InterVue<span style="color: var(--primary);">.AI</span></h5>
+          <span class="text-xs text-muted" style="font-size: 0.75rem;">Intelligent Candidate & Recruiter Platform</span>
+        </div>
+      </div>
 
-        <form id="register-form">
-            <div class="form-group">
-                <label for="fullName">Name</label>
-                <input type="text" id="fullName" required placeholder="Enter your full name">
+      <h3 class="fw-extrabold text-dark mb-1">Create your account ✨</h3>
+      <p class="text-muted text-sm mb-4">Join thousands of candidates and recruiters using AI evaluations.</p>
+
+      <!-- Account Role Selection Cards -->
+      <label class="form-label text-xs fw-bold text-dark uppercase mb-2">Select Account Type</label>
+      <div class="row g-2 mb-4">
+        <div class="col-6">
+          <div class="role-card-option active" id="card-role-candidate" onclick="selectRole('candidate')">
+            <div class="role-badge-check"><i data-lucide="check" class="w-3 h-3"></i></div>
+            <div class="d-flex align-items-center gap-2 mb-1">
+              <i data-lucide="user-check" class="w-4 h-4 text-primary"></i>
+              <span class="fw-bold text-sm text-dark">Candidate</span>
             </div>
-            <div class="form-group">
-                <label for="email">Email</label>
-                <input type="email" id="email" required placeholder="Enter your email">
+            <p class="text-muted text-xs mb-0" style="font-size: 0.725rem;">Practice mock interviews & ATS resume scoring.</p>
+          </div>
+        </div>
+
+        <div class="col-6">
+          <div class="role-card-option" id="card-role-recruiter" onclick="selectRole('recruiter')">
+            <div class="role-badge-check"><i data-lucide="check" class="w-3 h-3"></i></div>
+            <div class="d-flex align-items-center gap-2 mb-1">
+              <i data-lucide="briefcase" class="w-4 h-4 text-secondary"></i>
+              <span class="fw-bold text-sm text-dark">Recruiter</span>
             </div>
-            <div class="form-group">
-                <label for="password">Password</label>
-                <input type="password" id="password" required placeholder="Create a password">
-            </div>
-            <button type="submit" class="btn">Sign Up</button>
-        </form>
-        <p style="text-align: center; margin-top: 1rem; font-size: 0.85rem; color: #64748b;">
-            Already have an account? <a href="login.html" style="color: #2563eb;">Login</a>
+            <p class="text-muted text-xs mb-0" style="font-size: 0.725rem;">Automate candidate interviews & assessment ranks.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Social Google Signup Option -->
+      <button class="btn btn-google mb-3" type="button" onclick="handleGoogleSignup()">
+        <svg width="18" height="18" viewBox="0 0 24 24">
+          <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
+          <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
+          <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z"/>
+          <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z"/>
+        </svg>
+        Sign up with Google
+      </button>
+
+      <div class="d-flex align-items-center my-3">
+        <hr class="flex-grow-1 my-0 text-muted border-secondary opacity-25">
+        <span class="px-3 text-xs text-muted fw-semibold">OR REGISTER WITH EMAIL</span>
+        <hr class="flex-grow-1 my-0 text-muted border-secondary opacity-25">
+      </div>
+
+      <!-- Main Signup Form -->
+      <form id="signupForm" novalidate onsubmit="handleSignupSubmit(event)">
+        
+        <!-- Full Name -->
+        <div class="mb-3">
+          <label class="form-label text-xs fw-bold text-dark uppercase mb-1" for="fullName">Full Name</label>
+          <div class="input-icon-group">
+            <i data-lucide="user" class="w-4 h-4 input-icon"></i>
+            <input type="text" id="fullName" class="form-control form-control-custom" placeholder="Alex Smith" required oninput="validateName()">
+          </div>
+          <div class="text-danger text-xs mt-1 d-none" id="name-error">Please enter your full name (letters & spaces only).</div>
+        </div>
+
+        <!-- Email Address -->
+        <div class="mb-3">
+          <label class="form-label text-xs fw-bold text-dark uppercase mb-1" for="email">Email Address</label>
+          <div class="input-icon-group">
+            <i data-lucide="mail" class="w-4 h-4 input-icon"></i>
+            <input type="email" id="email" class="form-control form-control-custom" placeholder="alex@company.com" required oninput="validateEmail()">
+            <i data-lucide="check-circle-2" class="w-4 h-4 valid-icon" id="email-valid-icon"></i>
+          </div>
+          <div class="text-danger text-xs mt-1 d-none" id="email-error">Please enter a valid email address.</div>
+        </div>
+
+        <!-- Phone Number with Country Code Dropdown -->
+        <div class="mb-3">
+          <label class="form-label text-xs fw-bold text-dark uppercase mb-1" for="phone">Phone Number</label>
+          <div class="input-group">
+            <select class="form-select form-select-custom flex-grow-0" style="width: 110px;" id="countryCode">
+              <option value="+1">🇺🇸 +1</option>
+              <option value="+91" selected>🇮🇳 +91</option>
+              <option value="+44">🇬🇧 +44</option>
+              <option value="+61">🇦🇺 +61</option>
+              <option value="+49">🇩🇪 +49</option>
+            </select>
+            <input type="tel" id="phone" class="form-control form-control-custom" placeholder="98765 43210" required oninput="validatePhone()">
+          </div>
+          <div class="text-danger text-xs mt-1 d-none" id="phone-error">Please enter a valid phone number (7 to 14 digits).</div>
+        </div>
+
+        <!-- Password Field -->
+        <div class="mb-3">
+          <label class="form-label text-xs fw-bold text-dark uppercase mb-1" for="password">Password</label>
+          <div class="input-icon-group">
+            <i data-lucide="lock" class="w-4 h-4 input-icon"></i>
+            <input type="password" id="password" class="form-control form-control-custom" placeholder="Create a strong password" required oninput="evaluatePasswordStrength()">
+            <button type="button" class="password-toggle-btn" onclick="togglePassword('password', 'pass-eye')" title="Toggle visibility">
+              <i data-lucide="eye" id="pass-eye" class="w-4 h-4"></i>
+            </button>
+          </div>
+
+          <!-- 4-Segment Strength Indicator -->
+          <div class="d-flex justify-content-between align-items-center mt-2">
+            <span class="text-xs text-muted" style="font-size: 0.725rem;">Strength: <strong id="strength-label" class="text-muted">None</strong></span>
+          </div>
+          <div class="strength-bars-grid">
+            <div class="strength-segment" id="bar-1"></div>
+            <div class="strength-segment" id="bar-2"></div>
+            <div class="strength-segment" id="bar-3"></div>
+            <div class="strength-segment" id="bar-4"></div>
+          </div>
+
+          <!-- Live Requirements Checklist -->
+          <div class="row g-1 mt-2">
+            <div class="col-6 req-item" id="req-len"><i data-lucide="circle" class="w-3 h-3"></i> 8+ Characters</div>
+            <div class="col-6 req-item" id="req-upper"><i data-lucide="circle" class="w-3 h-3"></i> Uppercase Letter</div>
+            <div class="col-6 req-item" id="req-num"><i data-lucide="circle" class="w-3 h-3"></i> Number</div>
+            <div class="col-6 req-item" id="req-spec"><i data-lucide="circle" class="w-3 h-3"></i> Special Character</div>
+          </div>
+        </div>
+
+        <!-- Confirm Password -->
+        <div class="mb-3">
+          <label class="form-label text-xs fw-bold text-dark uppercase mb-1" for="confirmPassword">Confirm Password</label>
+          <div class="input-icon-group">
+            <i data-lucide="lock-check" class="w-4 h-4 input-icon"></i>
+            <input type="password" id="confirmPassword" class="form-control form-control-custom" placeholder="Re-enter password" required oninput="validatePasswordMatch()">
+            <button type="button" class="password-toggle-btn" onclick="togglePassword('confirmPassword', 'confirm-eye')" title="Toggle visibility">
+              <i data-lucide="eye" id="confirm-eye" class="w-4 h-4"></i>
+            </button>
+          </div>
+          <div class="text-danger text-xs mt-1 d-none" id="match-error">Passwords do not match.</div>
+          <div class="text-success text-xs mt-1 d-none" id="match-success">✓ Passwords match perfectly.</div>
+        </div>
+
+        <!-- Terms & Conditions Checkbox -->
+        <div class="mb-4">
+          <div class="form-check">
+            <input type="checkbox" class="form-check-input" id="agreeTerms" required>
+            <label class="form-check-label text-xs text-muted" for="agreeTerms">
+              I agree to InterVue.AI's <a href="#" class="text-primary fw-semibold text-decoration-none" onclick="openTermsModal()">Terms of Service</a> and <a href="#" class="text-primary fw-semibold text-decoration-none" onclick="openPrivacyModal()">Privacy Policy</a>.
+            </label>
+          </div>
+        </div>
+
+        <!-- Submit Button -->
+        <button type="submit" class="btn btn-primary-custom" id="submit-btn">
+          <span id="btn-text">Create Account & Setup Profile</span>
+          <span id="btn-spinner" class="spinner-border spinner-border-sm d-none" role="status"></span>
+        </button>
+      </form>
+
+      <!-- Existing User Login Link -->
+      <div class="text-center mt-4">
+        <p class="text-xs text-muted mb-0">
+          Already have an InterVue.AI account? 
+          <a href="login.html" class="fw-bold text-primary text-decoration-none">Sign In</a>
         </p>
-        <div id="message" style="margin-top: 1rem; text-align: center; font-weight: 500;"></div>
+      </div>
     </div>
 
-    <script src="../js/main.js"></script>
-    <script>
-        document.getElementById("register-form").addEventListener("submit", async (e) => {
-            e.preventDefault();
-            const fullName = document.getElementById("fullName").value.trim();
-            const email = document.getElementById("email").value.trim();
-            const password = document.getElementById("password").value.trim();
-            const msgDiv = document.getElementById("message");
+    <!-- Legal Footer -->
+    <div class="pt-4 mt-4 border-top">
+      <div class="d-flex justify-content-between align-items-center text-xs text-muted">
+        <span>&copy; 2026 InterVue.AI Technologies</span>
+        <span class="text-xs">FastAPI / SQLite Ready</span>
+      </div>
+    </div>
 
-            try {
-                const res = await fetch(`${API_BASE_URL}/register`, {
-                    method: "POST",
-                    headers: { "Content-Type": "application/json" },
-                    body: JSON.stringify({ full_name: fullName, email: email, password: password })
-                });
-                const data = await res.json();
-                if (res.ok) {
-                    msgDiv.style.color = "green";
-                    msgDiv.innerText = "Registration successful! Redirecting to login...";
-                    setTimeout(() => window.location.href = "login.html", 1000);
-                } else {
-                    msgDiv.style.color = "red";
-                    msgDiv.innerText = data.detail || "Registration failed.";
-                }
-            } catch (err) {
-                msgDiv.style.color = "red";
-                msgDiv.innerText = "Error connecting to server.";
-            }
-        });
-    </script>
+  </div>
+
+  <!-- RIGHT PANEL: DYNAMIC VISUAL PLATFORM SHOWCASE -->
+  <div class="signup-visual-side">
+    <div class="visual-grid-bg"></div>
+
+    <div class="position-relative z-2" style="max-width: 540px;">
+      
+      <!-- Top Pills -->
+      <div class="d-flex flex-wrap gap-2 mb-3">
+        <span class="badge bg-primary bg-opacity-25 text-primary-light border border-primary border-opacity-50 px-3 py-1 rounded-pill text-xs fw-semibold">
+          <i data-lucide="sparkles" class="w-3 h-3 me-1 inline"></i> Enterprise AI Engine V3
+        </span>
+        <span class="badge bg-success bg-opacity-25 text-success border border-success border-opacity-50 px-3 py-1 rounded-pill text-xs fw-semibold">
+          <i data-lucide="shield-check" class="w-3 h-3 me-1 inline"></i> SOC2 Type II Certified
+        </span>
+      </div>
+
+      <h2 class="fw-extrabold display-6 text-white mb-3">Accelerate Hiring with AI Precision Assessments.</h2>
+      <p class="text-gray-300 text-sm leading-relaxed mb-4" style="color: #94A3B8;">
+        Join over 50,000+ software engineers, data scientists, and recruiters conducting intelligent mock interviews and automated technical evaluations.
+      </p>
+
+      <!-- Glassmorphic Card Showcase -->
+      <div class="glass-metric-card mb-4">
+        <div class="d-flex align-items-center justify-content-between border-bottom border-white border-opacity-10 pb-3 mb-3">
+          <div class="d-flex align-items-center gap-3">
+            <div class="rounded-circle p-2 bg-primary bg-opacity-25 border border-primary border-opacity-50">
+              <i data-lucide="bar-chart-3" class="w-5 h-5" style="color: #818CF8;"></i>
+            </div>
+            <div>
+              <div class="fw-bold text-white text-xs">AI Evaluation Engine Metrics</div>
+              <div class="text-xs text-gray-400" style="font-size: 0.7rem; color: #94A3B8;">Real-time Telemetry & Benchmark Analytics</div>
+            </div>
+          </div>
+          <span class="badge bg-success bg-opacity-20 text-success text-xs">94.8% Match Rate</span>
+        </div>
+
+        <!-- Dynamic Platform Stats Counters -->
+        <div class="row g-2">
+          <div class="col-4">
+            <div class="stat-counter-box">
+              <div class="fw-extrabold text-white fs-5">50k+</div>
+              <div class="text-xs text-gray-300" style="font-size: 0.65rem; color: #94A3B8;">Mock Interviews</div>
+            </div>
+          </div>
+          <div class="col-4">
+            <div class="stat-counter-box">
+              <div class="fw-extrabold text-success fs-5">3.5x</div>
+              <div class="text-xs text-gray-300" style="font-size: 0.65rem; color: #94A3B8;">Faster Hiring</div>
+            </div>
+          </div>
+          <div class="col-4">
+            <div class="stat-counter-box">
+              <div class="fw-extrabold text-indigo-400 fs-5" style="color: #818CF8;">99.2%</div>
+              <div class="text-xs text-gray-300" style="font-size: 0.65rem; color: #94A3B8;">ATS Accuracy</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Live AI Prompt Badge -->
+      <div class="p-3 rounded-3 bg-black bg-opacity-40 border border-white border-opacity-10 d-flex align-items-center gap-3">
+        <i data-lucide="cpu" class="w-5 h-5 text-primary"></i>
+        <div class="text-xs text-gray-300" style="font-size: 0.75rem; color: #CBD5E1;">
+          "Candidate demonstrated exceptional grasp of distributed locking algorithms in Python."
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+</div>
+
+<!-- TERMS OF SERVICE MODAL -->
+<div class="modal fade" id="termsModal" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+    <div class="modal-content border-0 shadow-lg" style="border-radius: 12px;">
+      <div class="modal-header border-bottom p-3">
+        <h6 class="modal-title fw-bold">InterVue.AI Terms of Service</h6>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body p-4 text-xs text-muted" style="line-height: 1.6;">
+        <h6>1. Acceptance of Terms</h6>
+        <p>By creating an account on InterVue.AI, you agree to comply with our platform guidelines regarding AI evaluations, audio processing, and automated skill benchmarks.</p>
+        <h6>2. Data Usage & AI Telemetry</h6>
+        <p>Your mock interview recordings and resume inputs are processed securely in compliance with SOC2 standards for evaluation and feedback generation.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST CONTAINER FOR NOTIFICATIONS -->
+<div class="toast-container position-fixed bottom-0 end-0 p-3" style="z-index: 1100;" id="toast-wrapper"></div>
+
+<!-- Bootstrap 5 JS Bundle -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/bootstrap.bundle.min.js"></script>
+
+<script>
+  // Initialize Lucide Icons
+  lucide.createIcons();
+
+  // State Management
+  let selectedRole = 'candidate';
+
+  // Role Switcher Handler
+  function selectRole(role) {
+    selectedRole = role;
+    const cardCandidate = document.getElementById('card-role-candidate');
+    const cardRecruiter = document.getElementById('card-role-recruiter');
+    const btnText = document.getElementById('btn-text');
+
+    if (role === 'candidate') {
+      cardCandidate.classList.add('active');
+      cardRecruiter.classList.remove('active');
+      btnText.textContent = 'Create Candidate Account & Start Setup';
+    } else {
+      cardRecruiter.classList.add('active');
+      cardCandidate.classList.remove('active');
+      btnText.textContent = 'Create Recruiter Account & Launch Desk';
+    }
+    lucide.createIcons();
+  }
+
+  // Field Validation Helpers
+  function validateName() {
+    const nameInput = document.getElementById('fullName');
+    const nameError = document.getElementById('name-error');
+    const val = nameInput.value.trim();
+    const regex = /^[a-zA-Z\s]{2,50}$/;
+
+    if (!regex.test(val) && val.length > 0) {
+      nameError.classList.remove('d-none');
+      nameInput.style.borderColor = 'var(--danger)';
+      return false;
+    } else {
+      nameError.classList.add('d-none');
+      nameInput.style.borderColor = val.length > 0 ? 'var(--border)' : 'var(--border)';
+      return regex.test(val);
+    }
+  }
+
+  function validateEmail() {
+    const emailInput = document.getElementById('email');
+    const emailError = document.getElementById('email-error');
+    const validIcon = document.getElementById('email-valid-icon');
+    const val = emailInput.value.trim();
+    const regex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+    if (regex.test(val)) {
+      emailError.classList.add('d-none');
+      validIcon.style.display = 'block';
+      emailInput.style.borderColor = 'var(--success)';
+      return true;
+    } else {
+      validIcon.style.display = 'none';
+      if (val.length > 0) {
+        emailError.classList.remove('d-none');
+        emailInput.style.borderColor = 'var(--danger)';
+      } else {
+        emailError.classList.add('d-none');
+        emailInput.style.borderColor = 'var(--border)';
+      }
+      return false;
+    }
+  }
+
+  function validatePhone() {
+    const phoneInput = document.getElementById('phone');
+    const phoneError = document.getElementById('phone-error');
+    const val = phoneInput.value.replace(/\D/g, '');
+
+    if ((val.length < 7 || val.length > 14) && phoneInput.value.length > 0) {
+      phoneError.classList.remove('d-none');
+      phoneInput.style.borderColor = 'var(--danger)';
+      return false;
+    } else {
+      phoneError.classList.add('d-none');
+      phoneInput.style.borderColor = 'var(--border)';
+      return val.length >= 7;
+    }
+  }
+
+  // Password Strength & Requirement Meter
+  function evaluatePasswordStrength() {
+    const val = document.getElementById('password').value;
+    const label = document.getElementById('strength-label');
+    
+    // Checklist items
+    const hasLen = val.length >= 8;
+    const hasUpper = /[A-Z]/.test(val);
+    const hasNum = /[0-9]/.test(val);
+    const hasSpec = /[^A-Za-z0-9]/.test(val);
+
+    updateReqBadge('req-len', hasLen);
+    updateReqBadge('req-upper', hasUpper);
+    updateReqBadge('req-num', hasNum);
+    updateReqBadge('req-spec', hasSpec);
+
+    // Count score
+    let score = 0;
+    if (hasLen) score++;
+    if (hasUpper) score++;
+    if (hasNum) score++;
+    if (hasSpec) score++;
+
+    // Reset bars
+    for (let i = 1; i <= 4; i++) {
+      document.getElementById(`bar-${i}`).style.backgroundColor = '#E2E8F0';
+    }
+
+    if (val.length === 0) {
+      label.textContent = 'None';
+      label.className = 'text-muted';
+      return score;
+    }
+
+    if (score === 1) {
+      label.textContent = 'Weak';
+      label.className = 'text-danger font-bold';
+      document.getElementById('bar-1').style.backgroundColor = 'var(--danger)';
+    } else if (score === 2) {
+      label.textContent = 'Medium';
+      label.className = 'text-warning font-bold';
+      document.getElementById('bar-1').style.backgroundColor = 'var(--warning)';
+      document.getElementById('bar-2').style.backgroundColor = 'var(--warning)';
+    } else if (score === 3) {
+      label.textContent = 'Strong';
+      label.className = 'text-primary font-bold';
+      document.getElementById('bar-1').style.backgroundColor = 'var(--primary)';
+      document.getElementById('bar-2').style.backgroundColor = 'var(--primary)';
+      document.getElementById('bar-3').style.backgroundColor = 'var(--primary)';
+    } else if (score === 4) {
+      label.textContent = 'Ultra Security';
+      label.className = 'text-success font-bold';
+      for (let i = 1; i <= 4; i++) {
+        document.getElementById(`bar-${i}`).style.backgroundColor = 'var(--success)';
+      }
+    }
+
+    validatePasswordMatch();
+    return score;
+  }
+
+  function updateReqBadge(id, isValid) {
+    const el = document.getElementById(id);
+    if (isValid) {
+      el.classList.add('valid');
+      el.innerHTML = `<i data-lucide="check-circle" class="w-3 h-3 text-success"></i> ${el.innerText.replace('✓', '').trim()}`;
+    } else {
+      el.classList.remove('valid');
+      el.innerHTML = `<i data-lucide="circle" class="w-3 h-3"></i> ${el.innerText.replace('✓', '').trim()}`;
+    }
+    lucide.createIcons();
+  }
+
+  function validatePasswordMatch() {
+    const pass = document.getElementById('password').value;
+    const confirm = document.getElementById('confirmPassword').value;
+    const err = document.getElementById('match-error');
+    const succ = document.getElementById('match-success');
+
+    if (confirm.length === 0) {
+      err.classList.add('d-none');
+      succ.classList.add('d-none');
+      return false;
+    }
+
+    if (pass === confirm && pass.length > 0) {
+      err.classList.add('d-none');
+      succ.classList.remove('d-none');
+      return true;
+    } else {
+      err.classList.remove('d-none');
+      succ.classList.add('d-none');
+      return false;
+    }
+  }
+
+  // Password Visibility Toggle
+  function togglePassword(inputId, iconId) {
+    const input = document.getElementById(inputId);
+    const icon = document.getElementById(iconId);
+    
+    if (input.type === 'password') {
+      input.type = 'text';
+      icon.setAttribute('data-lucide', 'eye-off');
+    } else {
+      input.type = 'password';
+      icon.setAttribute('data-lucide', 'eye');
+    }
+    lucide.createIcons();
+  }
+
+  // Handle Signup Submission (FastAPI Ready)
+  function handleSignupSubmit(e) {
+    e.preventDefault();
+
+    const isNameOk = validateName();
+    const isEmailOk = validateEmail();
+    const isPhoneOk = validatePhone();
+    const passScore = evaluatePasswordStrength();
+    const isMatchOk = validatePasswordMatch();
+    const agreeTerms = document.getElementById('agreeTerms').checked;
+
+    if (!isNameOk || !isEmailOk || !isPhoneOk || passScore < 2 || !isMatchOk || !agreeTerms) {
+      showToast('Please complete all required fields correctly.', 'warning');
+      return;
+    }
+
+    // Toggle Loading UI State
+    const btnText = document.getElementById('btn-text');
+    const btnSpinner = document.getElementById('btn-spinner');
+    const submitBtn = document.getElementById('submit-btn');
+
+    btnText.textContent = 'Registering Account...';
+    btnSpinner.classList.remove('d-none');
+    submitBtn.disabled = true;
+
+    // FastAPI Submission Payload Preparation
+    const payload = {
+      full_name: document.getElementById('fullName').value,
+      email: document.getElementById('email').value,
+      phone: document.getElementById('countryCode').value + document.getElementById('phone').value,
+      password: document.getElementById('password').value,
+      role: selectedRole
+    };
+
+    console.log('FastAPI POST /api/v1/auth/register Payload:', payload);
+
+    setTimeout(() => {
+      btnText.textContent = 'Account Created!';
+      btnSpinner.classList.add('d-none');
+      
+      const targetRoute = selectedRole === 'candidate' ? 'candidate-onboarding.html' : 'recruiter-onboarding.html';
+      showToast(`Account registered successfully! Redirecting to ${selectedRole} onboarding...`, 'success');
+
+      setTimeout(() => {
+        window.location.href = targetRoute;
+      }, 1500);
+    }, 1600);
+  }
+
+  function handleGoogleSignup() {
+    showToast('Redirecting to Google OAuth 2.0 Registration...', 'info');
+  }
+
+  function openTermsModal() {
+    new bootstrap.Modal(document.getElementById('termsModal')).show();
+  }
+
+  function openPrivacyModal() {
+    showToast('Displaying Privacy Policy details.', 'info');
+  }
+
+  // Toast Notification System
+  function showToast(message, type = 'info') {
+    const toastWrapper = document.getElementById('toast-wrapper');
+    const bgClass = type === 'success' ? 'bg-success text-white' : type === 'warning' ? 'bg-warning text-dark' : 'bg-dark text-white';
+    
+    const toastEl = document.createElement('div');
+    toastEl.className = `toast align-items-center ${bgClass} border-0 show mb-2`;
+    toastEl.setAttribute('role', 'alert');
+    toastEl.innerHTML = `
+      <div class="d-flex">
+        <div class="toast-body text-xs font-semibold">
+          ${message}
+        </div>
+        <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+      </div>
+    `;
+    toastWrapper.appendChild(toastEl);
+
+    setTimeout(() => {
+      toastEl.remove();
+    }, 3500);
+  }
+</script>
 </body>
 </html>

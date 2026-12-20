@@ -1,0 +1,651 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>InterVue.AI - Resume Management</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #4F46E5;
+            --primary-hover: #4338CA;
+            --secondary: #111827;
+            --bg-color: #F8FAFC;
+            --card-bg: #FFFFFF;
+            --text-primary: #111827;
+            --text-secondary: #64748B;
+            --success: #16A34A;
+            --warning: #F59E0B;
+            --error: #EF4444;
+            --border-color: #E2E8F0;
+            --sidebar-width: 260px;
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-primary);
+            overflow-x: hidden;
+        }
+
+        .app-container {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* Sidebar Styling */
+        .sidebar {
+            width: var(--sidebar-width);
+            background-color: #FFFFFF;
+            border-right: 1px solid var(--border-color);
+            display: flex;
+            flex-direction: column;
+            position: fixed;
+            top: 0;
+            bottom: 0;
+            left: 0;
+            z-index: 100;
+            transition: transform 0.3s ease;
+        }
+
+        .sidebar-brand {
+            padding: 24px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .brand-icon {
+            width: 36px;
+            height: 36px;
+            background: linear-gradient(135deg, var(--primary), #818CF8);
+            color: #ffffff;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 12px rgba(79, 70, 229, 0.25);
+        }
+
+        .sidebar-menu {
+            padding: 16px 12px;
+            overflow-y: auto;
+            flex-grow: 1;
+        }
+
+        .nav-category {
+            font-size: 0.75rem;
+            font-weight: 700;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            padding: 12px 12px 6px;
+        }
+
+        .nav-item-link {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 10px 12px;
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-size: 0.875rem;
+            font-weight: 500;
+            border-radius: 8px;
+            transition: all 0.2s ease;
+            margin-bottom: 2px;
+        }
+
+        .nav-item-link:hover {
+            background-color: #F1F5F9;
+            color: var(--text-primary);
+        }
+
+        .nav-item-link.active {
+            background-color: #EEF2FF;
+            color: var(--primary);
+            font-weight: 600;
+        }
+
+        /* Top Navbar */
+        .topbar {
+            height: 70px;
+            background-color: #FFFFFF;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 32px;
+            position: fixed;
+            top: 0;
+            right: 0;
+            left: var(--sidebar-width);
+            z-index: 90;
+            transition: left 0.3s ease;
+        }
+
+        .search-wrapper {
+            position: relative;
+            width: 320px;
+        }
+
+        .search-wrapper input {
+            padding-left: 40px;
+            border-radius: 20px;
+            border: 1px solid var(--border-color);
+            background-color: #F8FAFC;
+            font-size: 0.875rem;
+        }
+
+        .search-wrapper input:focus {
+            background-color: #FFFFFF;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 4px rgba(79, 70, 229, 0.1);
+        }
+
+        .search-icon {
+            position: absolute;
+            left: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-secondary);
+        }
+
+        .main-content {
+            margin-left: var(--sidebar-width);
+            margin-top: 70px;
+            padding: 32px;
+            width: calc(100% - var(--sidebar-width));
+            transition: margin-left 0.3s ease, width 0.3s ease;
+        }
+
+        /* Upload Drag-and-Drop Area */
+        .dropzone-card {
+            background: #FFFFFF;
+            border: 2px dashed var(--border-color);
+            border-radius: 16px;
+            padding: 36px 24px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.25s ease;
+        }
+
+        .dropzone-card.dragover {
+            border-color: var(--primary);
+            background-color: #EEF2FF;
+        }
+
+        .dropzone-icon {
+            width: 56px;
+            height: 56px;
+            background: #EEF2FF;
+            color: var(--primary);
+            border-radius: 50%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 12px;
+        }
+
+        /* Resume Document Cards */
+        .resume-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 20px;
+            transition: all 0.2s ease;
+            position: relative;
+        }
+
+        .resume-card:hover {
+            box-shadow: 0 10px 25px rgba(0,0,0,0.05);
+            border-color: #CBD5E1;
+        }
+
+        .resume-card.default-resume {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 1px var(--primary);
+        }
+
+        .doc-icon {
+            width: 44px;
+            height: 44px;
+            background: #F1F5F9;
+            color: var(--primary);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .badge-default {
+            background: #EEF2FF;
+            color: var(--primary);
+            font-size: 0.75rem;
+            font-weight: 700;
+            padding: 4px 10px;
+            border-radius: 20px;
+        }
+
+        /* Preview Modal / Drawer */
+        .pdf-preview-box {
+            background: #475569;
+            border-radius: 12px;
+            height: 480px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #FFFFFF;
+            font-size: 0.9rem;
+        }
+
+        @media (max-width: 991px) {
+            .sidebar { transform: translateX(-100%); }
+            .sidebar.show { transform: translateX(0); }
+            .topbar { left: 0; width: 100%; }
+            .main-content { margin-left: 0; width: 100%; padding: 20px; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="app-container">
+        <!-- SIDEBAR NAVIGATION -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-brand">
+                <div class="brand-icon">
+                    <i data-lucide="cpu" class="w-5 h-5"></i>
+                </div>
+                <span class="fw-bold fs-5 text-dark">InterVue<span style="color: var(--primary);">.AI</span></span>
+            </div>
+            
+            <div class="sidebar-menu">
+                <div class="nav-category">Main Menu</div>
+                <a href="#" class="nav-item-link"><i data-lucide="layout-dashboard" class="w-4 h-4"></i> Dashboard</a>
+                <a href="#" class="nav-item-link"><i data-lucide="user" class="w-4 h-4"></i> My Profile</a>
+                <a href="#" class="nav-item-link active"><i data-lucide="file-text" class="w-4 h-4"></i> My Resumes</a>
+                <a href="#" class="nav-item-link"><i data-lucide="video" class="w-4 h-4"></i> AI Interviews</a>
+                
+                <div class="nav-category">Assessments</div>
+                <a href="#" class="nav-item-link"><i data-lucide="code" class="w-4 h-4"></i> Coding Assessment</a>
+                <a href="#" class="nav-item-link"><i data-lucide="brain-circuit" class="w-4 h-4"></i> Aptitude Tests</a>
+
+                <div class="nav-category">Account</div>
+                <a href="#" class="nav-item-link"><i data-lucide="settings" class="w-4 h-4"></i> Settings</a>
+                <a href="#" class="nav-item-link text-danger"><i data-lucide="log-out" class="w-4 h-4"></i> Log out</a>
+            </div>
+        </aside>
+
+        <!-- TOP NAVBAR -->
+        <header class="topbar">
+            <div class="d-flex align-items-center gap-3">
+                <button class="btn btn-light d-lg-none" onclick="toggleSidebar()">
+                    <i data-lucide="menu" class="w-5 h-5"></i>
+                </button>
+                <div class="search-wrapper">
+                    <i data-lucide="search" class="w-4 h-4 search-icon"></i>
+                    <input type="text" class="form-control" placeholder="Search saved resumes...">
+                </div>
+            </div>
+
+            <div class="d-flex align-items-center gap-3">
+                <div class="dropdown">
+                    <a href="#" class="d-flex align-items-center gap-2 text-decoration-none dropdown-toggle text-dark" data-bs-toggle="dropdown">
+                        <img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&q=80&w=120" class="rounded-circle" width="36" height="36" alt="Avatar">
+                        <div class="d-none d-md-block text-start">
+                            <div class="fw-semibold small lh-1">Sarah Jenkins</div>
+                            <span class="text-secondary" style="font-size: 0.75rem;">Candidate</span>
+                        </div>
+                    </a>
+                    <ul class="dropdown-menu dropdown-menu-end border-0 shadow-sm mt-2">
+                        <li><a class="dropdown-item text-danger" href="#"><i data-lucide="log-out" class="w-4 h-4 me-2"></i> Log out</a></li>
+                    </ul>
+                </div>
+            </div>
+        </header>
+
+        <!-- MAIN CONTENT AREA -->
+        <main class="main-content">
+            
+            <!-- Alert Banner -->
+            <div id="alert-box" class="alert alert-success d-none mb-4 alert-dismissible fade show" role="alert">
+                <span id="alert-msg"></span>
+                <button type="button" class="btn-close" onclick="hideAlert()"></button>
+            </div>
+
+            <!-- Header -->
+            <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4">
+                <div>
+                    <h4 class="fw-bold mb-1">My Resumes</h4>
+                    <p class="text-secondary small mb-0">Manage multiple versions of your CV for tailored AI mock interviews and ATS scoring</p>
+                </div>
+                <div class="mt-3 mt-md-0">
+                    <span class="badge bg-white text-dark border p-2 fw-semibold">
+                        <i data-lucide="database" class="w-4 h-4 text-primary d-inline me-1"></i> <span id="storage-count">2</span> / 5 Storage Slots Used
+                    </span>
+                </div>
+            </div>
+
+            <!-- SECTION 1: DRAG & DROP UPLOAD DROPZONE -->
+            <div class="dropzone-card mb-4" id="dropzone" onclick="document.getElementById('file-input').click()" ondragover="handleDragOver(event)" ondragleave="handleDragLeave(event)" ondrop="handleDrop(event)">
+                <input type="file" id="file-input" class="d-none" accept=".pdf,.docx" onchange="handleFileSelect(event)">
+                <div class="dropzone-icon">
+                    <i data-lucide="upload-cloud" class="w-7 h-7"></i>
+                </div>
+                <h6 class="fw-bold text-dark mb-1">Drag and drop your resume file here</h6>
+                <p class="text-secondary small mb-2">Or <span class="text-primary fw-semibold text-decoration-underline">browse file</span> from your computer</p>
+                <div class="text-muted" style="font-size: 0.75rem;">Supported formats: <strong>PDF, DOCX</strong> • Max file size: <strong>10 MB</strong></div>
+
+                <!-- Live Upload Progress Bar -->
+                <div class="progress mt-3 d-none mx-auto" id="upload-progress-wrapper" style="height: 6px; max-width: 360px;">
+                    <div class="progress-bar progress-bar-striped progress-bar-animated bg-primary" id="upload-progress-bar" style="width: 0%;"></div>
+                </div>
+            </div>
+
+            <!-- SECTION 2: RESUME CARDS LIST -->
+            <h6 class="fw-bold mb-3">Uploaded Documents</h6>
+            
+            <div class="row g-3" id="resume-list-container">
+                <!-- Resume Card 1 (Default) -->
+                <div class="col-12 col-lg-6" id="card-resume-1">
+                    <div class="resume-card default-resume">
+                        <div class="d-flex align-items-start justify-content-between mb-3">
+                            <div class="d-flex align-items-center gap-3">
+                                <div class="doc-icon"><i data-lucide="file-text" class="w-5 h-5"></i></div>
+                                <div>
+                                    <div class="fw-bold text-dark d-flex align-items-center gap-2">
+                                        <span id="title-resume-1">Sarah_Jenkins_Senior_Frontend.pdf</span>
+                                        <span class="badge-default">DEFAULT</span>
+                                    </div>
+                                    <span class="text-secondary" style="font-size: 0.75rem;">v2.4 • 1.8 MB • Uploaded Oct 24, 2026</span>
+                                </div>
+                            </div>
+                            <div class="dropdown">
+                                <button class="btn btn-sm btn-light border-0" data-bs-toggle="dropdown"><i data-lucide="more-vertical" class="w-4 h-4"></i></button>
+                                <ul class="dropdown-menu dropdown-menu-end border-0 shadow-sm">
+                                    <li><a class="dropdown-item" href="#" onclick="openPreviewModal('Sarah_Jenkins_Senior_Frontend.pdf')"><i data-lucide="eye" class="w-4 h-4 me-2"></i> Preview</a></li>
+                                    <li><a class="dropdown-item" href="#" onclick="renameResume('card-resume-1', 'title-resume-1')"><i data-lucide="edit-2" class="w-4 h-4 me-2"></i> Rename</a></li>
+                                    <li><a class="dropdown-item text-primary" href="#"><i data-lucide="download" class="w-4 h-4 me-2"></i> Download</a></li>
+                                    <li><hr class="dropdown-divider"></li>
+                                    <li><a class="dropdown-item text-danger" href="#" onclick="promptDelete('card-resume-1')"><i data-lucide="trash-2" class="w-4 h-4 me-2"></i> Delete</a></li>
+                                </ul>
+                            </div>
+                        </div>
+
+                        <div class="p-2 bg-light rounded-3 d-flex justify-content-between align-items-center mb-3">
+                            <span class="text-secondary small"><i data-lucide="sparkles" class="w-4 h-4 text-warning me-1"></i> ATS Compatibility Score:</span>
+                            <span class="fw-bold text-success">92% Match</span>
+                        </div>
+
+                        <div class="d-flex gap-2">
+                            <button class="btn btn-sm btn-primary w-100" onclick="window.location.href='#'" style="background-color: var(--primary);">
+                                <i data-lucide="cpu" class="w-4 h-4 me-1 d-inline"></i> Run AI Analysis
+                            </button>
+                            <button class="btn btn-sm btn-outline-secondary w-100" onclick="openPreviewModal('Sarah_Jenkins_Senior_Frontend.pdf')">
+                                Preview PDF
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Resume Card 2 -->
+                <div class="col-12 col-lg-6" id="card-resume-2">
+                    <div class="resume-card">
+                        <div class="d-flex align-items-start justify-content-between mb-3">
+                            <div class="d-flex align-items-center gap-3">
+                                <div class="doc-icon" style="color: #0284C7; background: #E0F2FE;"><i data-lucide="file-text" class="w-5 h-5"></i></div>
+                                <div>
+                                    <div class="fw-bold text-dark d-flex align-items-center gap-2">
+                                        <span id="title-resume-2">FullStack_Lead_Role.docx</span>
+                                    </div>
+                                    <span class="text-secondary" style="font-size: 0.75rem;">v1.0 • 850 KB • Uploaded Oct 12, 2026</span>
+                                </div>
+                            </div>
+                            <div class="dropdown">
+                                <button class="btn btn-sm btn-light border-0" data-bs-toggle="dropdown"><i data-lucide="more-vertical" class="w-4 h-4"></i></button>
+                                <ul class="dropdown-menu dropdown-menu-end border-0 shadow-sm">
+                                    <li><a class="dropdown-item" href="#" onclick="setAsDefault('card-resume-2')"><i data-lucide="check-circle" class="w-4 h-4 me-2"></i> Set as Default</a></li>
+                                    <li><a class="dropdown-item" href="#" onclick="renameResume('card-resume-2', 'title-resume-2')"><i data-lucide="edit-2" class="w-4 h-4 me-2"></i> Rename</a></li>
+                                    <li><a class="dropdown-item text-primary" href="#"><i data-lucide="download" class="w-4 h-4 me-2"></i> Download</a></li>
+                                    <li><hr class="dropdown-divider"></li>
+                                    <li><a class="dropdown-item text-danger" href="#" onclick="promptDelete('card-resume-2')"><i data-lucide="trash-2" class="w-4 h-4 me-2"></i> Delete</a></li>
+                                </ul>
+                            </div>
+                        </div>
+
+                        <div class="p-2 bg-light rounded-3 d-flex justify-content-between align-items-center mb-3">
+                            <span class="text-secondary small"><i data-lucide="sparkles" class="w-4 h-4 text-warning me-1"></i> ATS Compatibility Score:</span>
+                            <span class="fw-bold text-primary">84% Match</span>
+                        </div>
+
+                        <div class="d-flex gap-2">
+                            <button class="btn btn-sm btn-outline-primary w-100" onclick="setAsDefault('card-resume-2')">
+                                Set Default
+                            </button>
+                            <button class="btn btn-sm btn-outline-secondary w-100" onclick="openPreviewModal('FullStack_Lead_Role.docx')">
+                                Preview Document
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- EMPTY STATE (Hidden by default) -->
+            <div id="empty-state" class="text-center py-5 d-none">
+                <i data-lucide="file-x" class="w-12 h-12 text-secondary mb-3"></i>
+                <h5 class="fw-bold">No resumes uploaded yet</h5>
+                <p class="text-secondary small mb-3">Upload your first PDF or DOCX file above to get instant AI interview matching</p>
+            </div>
+
+        </main>
+    </div>
+
+    <!-- MODAL: PDF PREVIEW -->
+    <div class="modal fade" id="previewModal" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content border-0">
+                <div class="modal-header">
+                    <h5 class="modal-title fw-bold" id="preview-filename">Resume Preview</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="pdf-preview-box">
+                        <div class="text-center">
+                            <i data-lucide="file-text" class="w-12 h-12 mb-2"></i>
+                            <div>Simulated PDF View Mode</div>
+                            <span class="small text-white-50">Rendering PDF content stream...</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                    <button type="button" class="btn btn-primary" style="background-color: var(--primary);">Download File</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap 5 JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/bootstrap.bundle.min.js"></script>
+
+    <script>
+        lucide.createIcons();
+
+        let previewModalObj;
+        document.addEventListener('DOMContentLoaded', () => {
+            previewModalObj = new bootstrap.Modal(document.getElementById('previewModal'));
+        });
+
+        function handleDragOver(e) {
+            e.preventDefault();
+            document.getElementById('dropzone').classList.add('dragover');
+        }
+
+        function handleDragLeave(e) {
+            e.preventDefault();
+            document.getElementById('dropzone').classList.remove('dragover');
+        }
+
+        function handleDrop(e) {
+            e.preventDefault();
+            document.getElementById('dropzone').classList.remove('dragover');
+            const files = e.dataTransfer.files;
+            if (files.length > 0) processUpload(files[0]);
+        }
+
+        function handleFileSelect(e) {
+            const files = e.target.files;
+            if (files.length > 0) processUpload(files[0]);
+        }
+
+        function processUpload(file) {
+            const validExts = ['pdf', 'docx'];
+            const ext = file.name.split('.').pop().toLowerCase();
+            
+            if (!validExts.includes(ext)) {
+                showAlert('Invalid file format. Please upload a PDF or DOCX file.', 'danger');
+                return;
+            }
+
+            if (file.size > 10 * 1024 * 1024) {
+                showAlert('File size exceeds the 10 MB limit.', 'danger');
+                return;
+            }
+
+            // Simulate progress bar upload
+            const pWrapper = document.getElementById('upload-progress-wrapper');
+            const pBar = document.getElementById('upload-progress-bar');
+            pWrapper.classList.remove('d-none');
+            
+            let pct = 0;
+            const timer = setInterval(() => {
+                pct += 25;
+                pBar.style.width = pct + '%';
+                if (pct >= 100) {
+                    clearInterval(timer);
+                    setTimeout(() => {
+                        pWrapper.classList.add('d-none');
+                        pBar.style.width = '0%';
+                        addNewResumeCard(file.name, (file.size / (1024 * 1024)).toFixed(1) + ' MB');
+                        showAlert(`Resume <strong>${file.name}</strong> uploaded successfully!`, 'success');
+                    }, 400);
+                }
+            }, 200);
+        }
+
+        function addNewResumeCard(filename, sizeStr) {
+            const container = document.getElementById('resume-list-container');
+            const newId = 'card-resume-' + Date.now();
+            const titleId = 'title-' + newId;
+
+            const html = `
+                <div class="col-12 col-lg-6" id="${newId}">
+                    <div class="resume-card">
+                        <div class="d-flex align-items-start justify-content-between mb-3">
+                            <div class="d-flex align-items-center gap-3">
+                                <div class="doc-icon"><i data-lucide="file-text" class="w-5 h-5"></i></div>
+                                <div>
+                                    <div class="fw-bold text-dark d-flex align-items-center gap-2">
+                                        <span id="${titleId}">${filename}</span>
+                                    </div>
+                                    <span class="text-secondary" style="font-size: 0.75rem;">v1.0 • ${sizeStr} • Just now</span>
+                                </div>
+                            </div>
+                            <div class="dropdown">
+                                <button class="btn btn-sm btn-light border-0" data-bs-toggle="dropdown"><i data-lucide="more-vertical" class="w-4 h-4"></i></button>
+                                <ul class="dropdown-menu dropdown-menu-end border-0 shadow-sm">
+                                    <li><a class="dropdown-item" href="#" onclick="setAsDefault('${newId}')"><i data-lucide="check-circle" class="w-4 h-4 me-2"></i> Set as Default</a></li>
+                                    <li><a class="dropdown-item" href="#" onclick="renameResume('${newId}', '${titleId}')"><i data-lucide="edit-2" class="w-4 h-4 me-2"></i> Rename</a></li>
+                                    <li><a class="dropdown-item text-primary" href="#"><i data-lucide="download" class="w-4 h-4 me-2"></i> Download</a></li>
+                                    <li><hr class="dropdown-divider"></li>
+                                    <li><a class="dropdown-item text-danger" href="#" onclick="promptDelete('${newId}')"><i data-lucide="trash-2" class="w-4 h-4 me-2"></i> Delete</a></li>
+                                </ul>
+                            </div>
+                        </div>
+                        <div class="p-2 bg-light rounded-3 d-flex justify-content-between align-items-center mb-3">
+                            <span class="text-secondary small"><i data-lucide="sparkles" class="w-4 h-4 text-warning me-1"></i> ATS Compatibility Score:</span>
+                            <span class="fw-bold text-secondary">Pending Analysis</span>
+                        </div>
+                        <div class="d-flex gap-2">
+                            <button class="btn btn-sm btn-primary w-100" style="background-color: var(--primary);">
+                                Run AI Analysis
+                            </button>
+                            <button class="btn btn-sm btn-outline-secondary w-100" onclick="openPreviewModal('${filename}')">
+                                Preview
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `;
+            container.insertAdjacentHTML('afterbegin', html);
+            lucide.createIcons();
+            updateStorageCount();
+        }
+
+        function setAsDefault(cardId) {
+            document.querySelectorAll('.resume-card').forEach(el => el.classList.remove('default-resume'));
+            document.querySelectorAll('.badge-default').forEach(el => el.remove());
+
+            const card = document.getElementById(cardId).querySelector('.resume-card');
+            card.classList.add('default-resume');
+            
+            const titleSpan = card.querySelector('.fw-bold');
+            titleSpan.insertAdjacentHTML('beforeend', '<span class="badge-default ms-2">DEFAULT</span>');
+            showAlert('Updated default resume selection.', 'success');
+        }
+
+        function renameResume(cardId, titleId) {
+            const currentName = document.getElementById(titleId).innerText;
+            const newName = prompt("Enter new filename:", currentName);
+            if (newName && newName.trim() !== '') {
+                document.getElementById(titleId).innerText = newName.trim();
+                showAlert('Resume renamed successfully.', 'success');
+            }
+        }
+
+        function promptDelete(cardId) {
+            if (confirm("Are you sure you want to delete this resume?")) {
+                document.getElementById(cardId).remove();
+                showAlert('Resume document deleted.', 'success');
+                updateStorageCount();
+            }
+        }
+
+        function updateStorageCount() {
+            const count = document.querySelectorAll('#resume-list-container > div').length;
+            document.getElementById('storage-count').innerText = count;
+            if (count === 0) {
+                document.getElementById('empty-state').classList.remove('d-none');
+            } else {
+                document.getElementById('empty-state').classList.add('d-none');
+            }
+        }
+
+        function openPreviewModal(filename) {
+            document.getElementById('preview-filename').innerText = filename;
+            previewModalObj.show();
+        }
+
+        function showAlert(msg, type) {
+            const box = document.getElementById('alert-box');
+            box.className = `alert alert-${type} alert-dismissible fade show mb-4`;
+            document.getElementById('alert-msg').innerHTML = msg;
+            box.classList.remove('d-none');
+        }
+
+        function hideAlert() {
+            document.getElementById('alert-box').classList.add('d-none');
+        }
+
+        function toggleSidebar() {
+            document.getElementById('sidebar').classList.toggle('show');
+        }
+    </script>
+</body>
+</html>

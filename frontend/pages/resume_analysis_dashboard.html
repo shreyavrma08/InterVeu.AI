@@ -1,0 +1,987 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>InterVue.AI - AI Resume Analysis & ATS Optimization</title>
+  
+  <!-- Bootstrap 5 CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <!-- Google Fonts: Plus Jakarta Sans -->
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <style>
+    :root {
+      --primary: #4F46E5;
+      --primary-hover: #4338CA;
+      --primary-light: #EEF2FF;
+      --secondary: #111827;
+      --bg-main: #F8FAFC;
+      --card-bg: #FFFFFF;
+      --text-main: #111827;
+      --text-muted: #64748B;
+      --success: #16A34A;
+      --warning: #F59E0B;
+      --danger: #EF4444;
+      --border: #E2E8F0;
+      --sidebar-width: 260px;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg-main);
+      color: var(--text-main);
+      overflow-x: hidden;
+      margin: 0;
+      padding: 0;
+    }
+
+    /* Scrollbar Styling */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 4px; }
+    ::-webkit-scrollbar-thumb:hover { background: #94A3B8; }
+
+    /* Layout Structure */
+    #wrapper { display: flex; width: 100vw; height: 100vh; overflow: hidden; }
+
+    /* Sidebar Navigation */
+    #sidebar {
+      width: var(--sidebar-width);
+      background-color: var(--secondary);
+      color: #9CA3AF;
+      display: flex;
+      flex-direction: column;
+      flex-shrink: 0;
+      transition: all 0.3s ease;
+      z-index: 1040;
+    }
+
+    .sidebar-brand {
+      padding: 1.25rem 1.5rem;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .sidebar-brand .logo-icon {
+      width: 36px;
+      height: 36px;
+      background: linear-gradient(135deg, #4F46E5 0%, #818CF8 100%);
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+    }
+
+    .sidebar-nav {
+      flex: 1;
+      overflow-y: auto;
+      padding: 1rem 0.75rem;
+    }
+
+    .nav-section-title {
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #6B7280;
+      padding: 0.75rem 0.75rem 0.35rem 0.75rem;
+    }
+
+    .nav-link-custom {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      padding: 0.65rem 0.75rem;
+      color: #9CA3AF;
+      border-radius: 8px;
+      font-size: 0.875rem;
+      font-weight: 500;
+      text-decoration: none;
+      transition: all 0.2s ease;
+      margin-bottom: 2px;
+      cursor: pointer;
+    }
+
+    .nav-link-custom:hover {
+      color: #FFFFFF;
+      background-color: rgba(255, 255, 255, 0.05);
+    }
+
+    .nav-link-custom.active {
+      color: #FFFFFF;
+      background-color: var(--primary);
+      box-shadow: 0 4px 12px rgba(79, 70, 229, 0.3);
+    }
+
+    /* Main App Area */
+    #main-content {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      min-width: 0;
+    }
+
+    /* Top Navigation Header */
+    .top-header {
+      height: 70px;
+      background-color: #FFFFFF;
+      border-bottom: 1px solid var(--border);
+      padding: 0 1.75rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      z-index: 1000;
+    }
+
+    /* Card System */
+    .card-custom {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.03);
+      transition: box-shadow 0.2s ease;
+    }
+
+    .card-custom:hover {
+      box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+    }
+
+    .card-header-custom {
+      padding: 1.1rem 1.4rem;
+      border-bottom: 1px solid var(--border);
+      background-color: transparent;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    /* Soft Badges */
+    .badge-soft-primary { background-color: var(--primary-light); color: var(--primary); }
+    .badge-soft-success { background-color: #DCFCE7; color: var(--success); }
+    .badge-soft-warning { background-color: #FEF3C7; color: #D97706; }
+    .badge-soft-danger { background-color: #FEE2E2; color: var(--danger); }
+    .badge-soft-secondary { background-color: #F1F5F9; color: var(--text-muted); }
+
+    /* Button Enhancements */
+    .btn-primary-custom {
+      background-color: var(--primary);
+      color: #FFFFFF;
+      border: none;
+      font-weight: 600;
+      padding: 0.5rem 1rem;
+      border-radius: 8px;
+      transition: all 0.2s;
+    }
+    .btn-primary-custom:hover {
+      background-color: var(--primary-hover);
+      color: #FFFFFF;
+      box-shadow: 0 4px 12px rgba(79, 70, 229, 0.25);
+    }
+
+    /* Dynamic Circular Gauge */
+    .circle-chart-svg {
+      transform: rotate(-90deg);
+    }
+    .circle-chart-bg {
+      fill: none;
+      stroke: #E2E8F0;
+      stroke-width: 8;
+    }
+    .circle-chart-val {
+      fill: none;
+      stroke: var(--primary);
+      stroke-width: 8;
+      stroke-dasharray: 283;
+      stroke-dashoffset: 34; /* 88% */
+      stroke-linecap: round;
+      transition: stroke-dashoffset 1s ease-in-out;
+    }
+
+    /* Code & Metric Snippet Box */
+    .rewrite-box {
+      border-left: 3px solid var(--primary);
+      background-color: #F8FAFC;
+      border-radius: 0 8px 8px 0;
+    }
+
+    @media (max-width: 992px) {
+      #sidebar { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+<div id="wrapper">
+  
+  <!-- LEFT SIDEBAR NAVIGATION -->
+  <aside id="sidebar">
+    <div class="sidebar-brand">
+      <div class="logo-icon">
+        <i data-lucide="bot" class="w-5 h-5"></i>
+      </div>
+      <div>
+        <h6 class="mb-0 text-white fw-bold tracking-tight" style="font-size: 1.05rem;">InterVue<span style="color: #818CF8;">.AI</span></h6>
+        <span class="text-xs text-muted" style="font-size: 0.7rem;">Enterprise Recruitment</span>
+      </div>
+    </div>
+
+    <div class="sidebar-nav">
+      <div class="nav-section-title">Candidate Workspace</div>
+      <a class="nav-link-custom" href="index.html">
+        <i data-lucide="layout-dashboard" class="w-4 h-4"></i>
+        <span>Dashboard</span>
+      </a>
+      <a class="nav-link-custom" href="profile-setup.html">
+        <i data-lucide="user" class="w-4 h-4"></i>
+        <span>My Profile</span>
+      </a>
+      <a class="nav-link-custom active">
+        <i data-lucide="file-text" class="w-4 h-4"></i>
+        <span>Resume AI Analyzer</span>
+        <span class="badge badge-soft-primary ms-auto" style="font-size: 0.65rem;">V3.4</span>
+      </a>
+      <a class="nav-link-custom" href="index.html">
+        <i data-lucide="video" class="w-4 h-4"></i>
+        <span>AI Mock Interviews</span>
+      </a>
+
+      <div class="nav-section-title mt-3">Assessments</div>
+      <a class="nav-link-custom" href="index.html">
+        <i data-lucide="code-2" class="w-4 h-4"></i>
+        <span>Tech & Coding Tests</span>
+      </a>
+      <a class="nav-link-custom" href="index.html">
+        <i data-lucide="brain-circuit" class="w-4 h-4"></i>
+        <span>Aptitude Drills</span>
+      </a>
+
+      <div class="nav-section-title mt-3">Analytics & Reports</div>
+      <a class="nav-link-custom" href="index.html">
+        <i data-lucide="bar-chart-3" class="w-4 h-4"></i>
+        <span>Skill Gap Matrix</span>
+      </a>
+      <a class="nav-link-custom" href="index.html">
+        <i data-lucide="shield-check" class="w-4 h-4"></i>
+        <span>Job Readiness Score</span>
+      </a>
+    </div>
+
+    <div class="p-3 border-top border-secondary border-opacity-25 d-flex align-items-center justify-content-between">
+      <div class="d-flex align-items-center gap-2">
+        <img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100&auto=format&fit=crop&q=80" class="rounded-circle" width="36" height="36" alt="Avatar" onerror="this.src='https://placehold.co/100x100/4F46E5/FFFFFF?text=SJ'">
+        <div class="lh-sm">
+          <div class="text-white fw-semibold" style="font-size: 0.85rem;">Sarah Jenkins</div>
+          <div class="text-muted text-xs" style="font-size: 0.725rem;">Senior Frontend Candidate</div>
+        </div>
+      </div>
+      <i data-lucide="log-out" class="w-4 h-4 text-muted cursor-pointer" onclick="showToast('Logged out session safely.', 'warning')"></i>
+    </div>
+  </aside>
+
+  <!-- MAIN CONTENT AREA -->
+  <main id="main-content">
+    
+    <!-- TOP HEADER NAVBAR -->
+    <header class="top-header">
+      <div class="d-flex align-items-center gap-3" style="width: 400px;">
+        <div class="input-group">
+          <span class="input-group-text bg-light border-end-0 text-muted">
+            <i data-lucide="search" class="w-4 h-4"></i>
+          </span>
+          <input type="text" class="form-control bg-light border-start-0 text-sm" placeholder="Search keywords, missing skills, ATS criteria..." style="font-size: 0.875rem;">
+        </div>
+      </div>
+
+      <div class="d-flex align-items-center gap-3">
+        <!-- AI Token Credit Gauge Badge -->
+        <div class="d-flex align-items-center gap-2 px-3 py-1.5 bg-light rounded-pill border" title="Available AI Resume Analysis Credits">
+          <i data-lucide="sparkles" class="w-4 h-4 text-primary"></i>
+          <span class="fw-bold text-xs" style="font-size: 0.8rem;">3,850 ATS Tokens</span>
+        </div>
+
+        <button class="btn btn-outline-secondary btn-sm font-semibold d-flex align-items-center gap-1" onclick="exportAnalysisReport()">
+          <i data-lucide="download" class="w-4 h-4"></i>
+          <span>Export Report PDF</span>
+        </button>
+
+        <button class="btn btn-primary-custom d-flex align-items-center gap-2 text-sm" onclick="triggerFileUpload()">
+          <i data-lucide="upload-cloud" class="w-4 h-4"></i>
+          <span>Upload Another Resume</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- VIEWS SCROLLABLE BODY -->
+    <div class="flex-grow-1 overflow-y-auto p-4">
+      
+      <!-- TOP TOOLBAR & DEMO MODE DATA HEADER -->
+      <div class="card-custom p-3 mb-4 bg-white">
+        <div class="row align-items-center g-3">
+          
+          <div class="col-lg-5">
+            <div class="d-flex align-items-center gap-3">
+              <div class="p-2.5 bg-indigo-50 rounded-3 text-primary" style="background: var(--primary-light);">
+                <i data-lucide="file-check-2" class="w-6 h-6"></i>
+              </div>
+              <div>
+                <div class="d-flex align-items-center gap-2">
+                  <h6 class="fw-bold text-dark mb-0">Sarah_Jenkins_Senior_Frontend.pdf</h6>
+                  <span class="badge badge-soft-primary" style="font-size: 0.65rem;">v2.4 Final</span>
+                </div>
+                <small class="text-muted d-block mt-0.5">Parsed via <strong>InterVue ATS Neural Engine V3.4</strong> • Last evaluated: 2 mins ago</small>
+              </div>
+            </div>
+          </div>
+
+          <!-- Target Job Role Selector Dropdown -->
+          <div class="col-lg-4">
+            <label class="text-xs text-muted fw-bold uppercase mb-1 d-block">Target Evaluation Role</label>
+            <select class="form-select text-sm font-semibold border-primary border-opacity-50" id="roleSelector" onchange="recalculateForRole(this.value)">
+              <option value="sr-frontend" selected>Target: Senior Frontend Engineer (React/TypeScript)</option>
+              <option value="fullstack-lead">Target: Full Stack Tech Lead (Python/FastAPI/React)</option>
+              <option value="system-arch">Target: Principal Systems Architect</option>
+            </select>
+          </div>
+
+          <!-- Top Quick Actions -->
+          <div class="col-lg-3 text-lg-end">
+            <div class="d-flex gap-2 justify-content-lg-end">
+              <button class="btn btn-light btn-sm border text-xs font-semibold" onclick="openJdModal()">
+                <i data-lucide="git-compare" class="w-3.5 h-3.5 me-1 inline"></i> Compare with JD
+              </button>
+              <button class="btn btn-sm btn-outline-primary text-xs font-semibold" onclick="generateQuestionsFromResume()">
+                <i data-lucide="help-circle" class="w-3.5 h-3.5 me-1 inline"></i> Generate Qs
+              </button>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- DEMONSTRATION DATA WARNING BANNER -->
+      <div class="alert alert-primary bg-indigo-50 border-indigo-100 p-3 mb-4 rounded-3 d-flex align-items-center justify-content-between" style="background: var(--primary-light);">
+        <div class="d-flex align-items-center gap-2">
+          <i data-lucide="info" class="w-4 h-4 text-primary"></i>
+          <span class="text-xs text-dark"><strong>Demonstration Analysis Mode:</strong> Displaying evaluated metrics parsed against 2026 Senior Frontend Tech Benchmarks. All scores include explanation notes.</span>
+        </div>
+        <span class="badge bg-primary text-white text-xs">Real-time Telemetry</span>
+      </div>
+
+      <!-- SCORE OVERVIEW & METRICS ROW -->
+      <div class="row g-3 mb-4">
+        
+        <!-- Overall Score Circular Gauge -->
+        <div class="col-md-4 col-lg-3">
+          <div class="card-custom p-3 text-center h-100">
+            <span class="text-xs text-muted fw-bold uppercase tracking-wider mb-2 d-block">Overall AI Resume Score</span>
+            <div class="position-relative d-inline-flex justify-content-center align-items-center my-2">
+              <svg width="120" height="120" viewBox="0 0 100 100" class="circle-chart-svg">
+                <circle cx="50" cy="50" r="45" class="circle-chart-bg"></circle>
+                <circle cx="50" cy="50" r="45" class="circle-chart-val" id="mainScoreGauge"></circle>
+              </svg>
+              <div class="position-absolute top-50 start-50 translate-middle text-center">
+                <span class="h3 fw-extrabold text-dark mb-0" id="mainScoreText">88</span>
+                <span class="text-xs text-muted d-block" style="font-size: 0.65rem;">/ 100</span>
+              </div>
+            </div>
+            <span class="badge badge-soft-success mb-2" id="scoreMatchBadge">Top 6% Applicant Benchmark</span>
+            <p class="text-xs text-muted mb-0" style="font-size: 0.725rem;">High probability of clearing automated ATS filters & initial recruiter screenings.</p>
+          </div>
+        </div>
+
+        <!-- Metric Cards -->
+        <div class="col-md-8 col-lg-9">
+          <div class="row g-3 h-100">
+            
+            <!-- Metric 1: ATS Compatibility -->
+            <div class="col-sm-6 col-md-3">
+              <div class="card-custom p-3 h-100">
+                <div class="d-flex justify-content-between align-items-start mb-2">
+                  <span class="text-xs text-muted fw-bold uppercase">ATS Format Pass Rate</span>
+                  <div class="p-1.5 rounded bg-emerald-50 text-success" style="background: #DCFCE7;">
+                    <i data-lucide="shield-check" class="w-4 h-4"></i>
+                  </div>
+                </div>
+                <h3 class="fw-extrabold text-dark mb-1" id="atsMetricVal">92%</h3>
+                <div class="progress mb-2" style="height: 5px;">
+                  <div class="progress-bar bg-success" style="width: 92%;"></div>
+                </div>
+                <span class="text-xs text-muted" style="font-size: 0.7rem;">Standard tables, clean fonts, & readable PDF structure detected.</span>
+              </div>
+            </div>
+
+            <!-- Metric 2: Skills Match -->
+            <div class="col-sm-6 col-md-3">
+              <div class="card-custom p-3 h-100">
+                <div class="d-flex justify-content-between align-items-start mb-2">
+                  <span class="text-xs text-muted fw-bold uppercase">Technical Skill Match</span>
+                  <div class="p-1.5 rounded bg-indigo-50 text-primary" style="background: var(--primary-light);">
+                    <i data-lucide="code" class="w-4 h-4"></i>
+                  </div>
+                </div>
+                <h3 class="fw-extrabold text-primary mb-1" id="skillMetricVal">84%</h3>
+                <div class="progress mb-2" style="height: 5px;">
+                  <div class="progress-bar bg-primary" style="width: 84%;"></div>
+                </div>
+                <span class="text-xs text-muted" style="font-size: 0.7rem;">18 core skills matched; 4 high-value keywords missing.</span>
+              </div>
+            </div>
+
+            <!-- Metric 3: Experience Relevance -->
+            <div class="col-sm-6 col-md-3">
+              <div class="card-custom p-3 h-100">
+                <div class="d-flex justify-content-between align-items-start mb-2">
+                  <span class="text-xs text-muted fw-bold uppercase">Experience Relevance</span>
+                  <div class="p-1.5 rounded bg-amber-50 text-warning" style="background: #FEF3C7;">
+                    <i data-lucide="briefcase" class="w-4 h-4"></i>
+                  </div>
+                </div>
+                <h3 class="fw-extrabold text-dark mb-1" id="expMetricVal">88%</h3>
+                <div class="progress mb-2" style="height: 5px;">
+                  <div class="progress-bar bg-warning" style="width: 88%;"></div>
+                </div>
+                <span class="text-xs text-muted" style="font-size: 0.7rem;">Strong progression across 6+ YOE in senior frontend roles.</span>
+              </div>
+            </div>
+
+            <!-- Metric 4: Format & Structure -->
+            <div class="col-sm-6 col-md-3">
+              <div class="card-custom p-3 h-100">
+                <div class="d-flex justify-content-between align-items-start mb-2">
+                  <span class="text-xs text-muted fw-bold uppercase">Action Impact Score</span>
+                  <div class="p-1.5 rounded bg-blue-50 text-info" style="background: #E0F2FE;">
+                    <i data-lucide="trending-up" class="w-4 h-4"></i>
+                  </div>
+                </div>
+                <h3 class="fw-extrabold text-dark mb-1">95%</h3>
+                <div class="progress mb-2" style="height: 5px;">
+                  <div class="progress-bar bg-info" style="width: 95%;"></div>
+                </div>
+                <span class="text-xs text-muted" style="font-size: 0.7rem;">Excellent use of quantified metrics (%, ms latency improvements).</span>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+      </div>
+
+      <!-- CHARTS & VISUALIZATIONS ROW -->
+      <div class="row g-4 mb-4">
+        
+        <!-- Chart 1: Domain Competency Radar Chart -->
+        <div class="col-lg-5">
+          <div class="card-custom h-100">
+            <div class="card-header-custom">
+              <div>
+                <h6 class="fw-bold mb-0">Domain Competency Evaluation</h6>
+                <small class="text-muted">Extracted skill ratings vs. Role requirements</small>
+              </div>
+              <span class="badge badge-soft-primary">Radar Analysis</span>
+            </div>
+            <div class="p-3">
+              <div style="height: 250px;">
+                <canvas id="domainRadarChart"></canvas>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Chart 2: Skills Found vs. Missing Bar Chart -->
+        <div class="col-lg-4">
+          <div class="card-custom h-100">
+            <div class="card-header-custom">
+              <div>
+                <h6 class="fw-bold mb-0">Skills Found vs. Missing</h6>
+                <small class="text-muted">Core requirements keyword count</small>
+              </div>
+              <span class="badge badge-soft-success">22 Checked</span>
+            </div>
+            <div class="p-3">
+              <div style="height: 250px;">
+                <canvas id="skillsBarChart"></canvas>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Chart 3: Role Target Compatibility Breakdown -->
+        <div class="col-lg-3">
+          <div class="card-custom h-100">
+            <div class="card-header-custom">
+              <h6 class="fw-bold mb-0">Role Compatibility</h6>
+            </div>
+            <div class="p-3 text-center">
+              <div style="height: 180px;">
+                <canvas id="roleMatchChart"></canvas>
+              </div>
+              <div class="mt-2 text-xs text-muted">
+                Best fit: <strong class="text-primary">Senior Frontend Engineer</strong> (92%)
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- DETAILED INTELLIGENCE CARDS -->
+      <div class="row g-4 mb-4">
+        
+        <!-- Candidate Extracted Snapshot -->
+        <div class="col-lg-4">
+          <div class="card-custom p-4 h-100">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+              <h6 class="fw-bold mb-0">Extracted Candidate Snapshot</h6>
+              <span class="badge badge-soft-success">Parsed 100%</span>
+            </div>
+
+            <div class="mb-3 pb-3 border-bottom">
+              <div class="text-xs text-muted fw-bold uppercase">Full Name</div>
+              <div class="fw-bold text-dark fs-6">Sarah Jenkins</div>
+            </div>
+
+            <div class="mb-3 pb-3 border-bottom">
+              <div class="text-xs text-muted fw-bold uppercase">Extracted Contact & Links</div>
+              <div class="text-xs text-dark mb-1"><i data-lucide="mail" class="w-3.5 h-3.5 me-1 inline text-primary"></i> sarah.jenkins@example.com</div>
+              <div class="text-xs text-dark mb-1"><i data-lucide="phone" class="w-3.5 h-3.5 me-1 inline text-primary"></i> +1 (555) 234-5678</div>
+              <div class="text-xs text-dark"><i data-lucide="link" class="w-3.5 h-3.5 me-1 inline text-primary"></i> linkedin.com/in/sarah-jenkins-dev</div>
+            </div>
+
+            <div class="row g-2 text-center">
+              <div class="col-6">
+                <div class="p-2.5 rounded bg-light border">
+                  <div class="text-xs text-muted" style="font-size: 0.65rem;">Years of Experience</div>
+                  <div class="fw-bold text-primary fs-5">6.5 YOE</div>
+                </div>
+              </div>
+              <div class="col-6">
+                <div class="p-2.5 rounded bg-light border">
+                  <div class="text-xs text-muted" style="font-size: 0.65rem;">Highest Degree</div>
+                  <div class="fw-bold text-dark fs-6" style="font-size: 0.85rem;">B.S. CS</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Detected vs Missing Skills Matrix -->
+        <div class="col-lg-8">
+          <div class="card-custom p-4 h-100">
+            <h6 class="fw-bold mb-3">Detected Skill Matrix & Missing High-Impact Keywords</h6>
+            
+            <div class="mb-4">
+              <label class="text-xs text-muted fw-bold uppercase mb-2 d-block">Detected Core Technical Strengths (18 Skills)</label>
+              <div class="d-flex flex-wrap gap-2">
+                <span class="badge badge-soft-success p-2"><i data-lucide="check" class="w-3.5 h-3.5 me-1 inline"></i> React 18 / Next.js</span>
+                <span class="badge badge-soft-success p-2"><i data-lucide="check" class="w-3.5 h-3.5 me-1 inline"></i> TypeScript</span>
+                <span class="badge badge-soft-success p-2"><i data-lucide="check" class="w-3.5 h-3.5 me-1 inline"></i> JavaScript ES6+</span>
+                <span class="badge badge-soft-success p-2"><i data-lucide="check" class="w-3.5 h-3.5 me-1 inline"></i> Redux Toolkit</span>
+                <span class="badge badge-soft-success p-2"><i data-lucide="check" class="w-3.5 h-3.5 me-1 inline"></i> Tailwind CSS</span>
+                <span class="badge badge-soft-success p-2"><i data-lucide="check" class="w-3.5 h-3.5 me-1 inline"></i> GraphQL Client</span>
+                <span class="badge badge-soft-success p-2"><i data-lucide="check" class="w-3.5 h-3.5 me-1 inline"></i> Jest & Cypress</span>
+                <span class="badge badge-soft-success p-2"><i data-lucide="check" class="w-3.5 h-3.5 me-1 inline"></i> Webpack & Vite</span>
+              </div>
+            </div>
+
+            <div class="p-3 bg-red-50 rounded-3 border border-red-100" style="background: #FEF2F2;">
+              <div class="d-flex justify-content-between align-items-center mb-2">
+                <label class="text-xs text-danger fw-bold uppercase mb-0"><i data-lucide="alert-triangle" class="w-4 h-4 me-1 inline"></i> Critical Missing Keywords for Senior Target Roles</label>
+                <span class="text-xs text-muted">Click + to add to target skills</span>
+              </div>
+              <div class="d-flex flex-wrap gap-2">
+                <span class="badge badge-soft-danger p-2 cursor-pointer" onclick="addMissingSkill('GraphQL Federation')"><i data-lucide="plus" class="w-3.5 h-3.5 me-1 inline"></i> GraphQL Federation</span>
+                <span class="badge badge-soft-danger p-2 cursor-pointer" onclick="addMissingSkill('Docker & Containerization')"><i data-lucide="plus" class="w-3.5 h-3.5 me-1 inline"></i> Docker & Containerization</span>
+                <span class="badge badge-soft-warning p-2 cursor-pointer" onclick="addMissingSkill('CI/CD GitHub Actions')"><i data-lucide="plus" class="w-3.5 h-3.5 me-1 inline"></i> CI/CD GitHub Actions</span>
+                <span class="badge badge-soft-warning p-2 cursor-pointer" onclick="addMissingSkill('Web Vitals Optimization')"><i data-lucide="plus" class="w-3.5 h-3.5 me-1 inline"></i> Web Vitals Optimization</span>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+      </div>
+
+      <!-- AI-GENERATED BULLET POINT REWRITE SUGGESTIONS -->
+      <div class="row g-4 mb-4">
+        <div class="col-12">
+          <div class="card-custom p-4">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+              <div>
+                <h6 class="fw-bold mb-0">AI Actionable Recommendations & Line Rewrites</h6>
+                <small class="text-muted">Transform weak descriptions into high-impact ATS metric statements</small>
+              </div>
+              <span class="badge badge-soft-primary">3 Priority High Rewrites</span>
+            </div>
+
+            <!-- Bullet Suggestion 1 -->
+            <div class="rewrite-box p-3 mb-3">
+              <div class="d-flex justify-content-between text-xs mb-2">
+                <span class="badge badge-soft-warning">Impact Upgrade: +14 ATS Points</span>
+                <span class="text-muted">Experience Section • TechCorp Solutions (2022)</span>
+              </div>
+              <div class="row g-3 align-items-center text-sm">
+                <div class="col-md-5 text-muted">
+                  <span class="fw-bold text-dark d-block">Original Text in Resume:</span>
+                  "Worked on the web dashboard using React and fixed performance issues."
+                </div>
+                <div class="col-md-1 text-center text-primary fw-bold">→</div>
+                <div class="col-md-6 text-dark">
+                  <span class="fw-bold text-success d-block">AI High-Impact Optimized Rewrite:</span>
+                  "Architected a micro-frontend React dashboard, optimizing bundle chunking to decrease Initial Page Load by 42% and improve Core Web Vitals to 98/100."
+                </div>
+              </div>
+              <div class="mt-2 text-end">
+                <button class="btn btn-sm btn-outline-primary" onclick="copyRewriteText(this, 'Architected a micro-frontend React dashboard, optimizing bundle chunking to decrease Initial Page Load by 42% and improve Core Web Vitals to 98/100.')">
+                  <i data-lucide="copy" class="w-3.5 h-3.5 me-1 inline"></i> Copy Suggestion
+                </button>
+              </div>
+            </div>
+
+            <!-- Bullet Suggestion 2 -->
+            <div class="rewrite-box p-3 mb-2">
+              <div class="d-flex justify-content-between text-xs mb-2">
+                <span class="badge badge-soft-warning">Impact Upgrade: +11 ATS Points</span>
+                <span class="text-muted">Experience Section • DesignHub Studio (2020)</span>
+              </div>
+              <div class="row g-3 align-items-center text-sm">
+                <div class="col-md-5 text-muted">
+                  <span class="fw-bold text-dark d-block">Original Text in Resume:</span>
+                  "Created reusable components with Tailwind CSS for clients."
+                </div>
+                <div class="col-md-1 text-center text-primary fw-bold">→</div>
+                <div class="col-md-6 text-dark">
+                  <span class="fw-bold text-success d-block">AI High-Impact Optimized Rewrite:</span>
+                  "Engineered an enterprise WCAG-compliant design system using Tailwind CSS & Storybook, accelerating feature deployment across 6 product teams by 30%."
+                </div>
+              </div>
+              <div class="mt-2 text-end">
+                <button class="btn btn-sm btn-outline-primary" onclick="copyRewriteText(this, 'Engineered an enterprise WCAG-compliant design system using Tailwind CSS & Storybook, accelerating feature deployment across 6 product teams by 30%.')">
+                  <i data-lucide="copy" class="w-3.5 h-3.5 me-1 inline"></i> Copy Suggestion
+                </button>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </div>
+
+      <!-- KEYWORD DENSITY ANALYSIS TABLE -->
+      <div class="row g-4 mb-4">
+        <div class="col-12">
+          <div class="card-custom overflow-hidden">
+            <div class="card-header-custom">
+              <div>
+                <h6 class="fw-bold mb-0">ATS Keyword Density & Importance Matrix</h6>
+                <small class="text-muted">Frequency & weight analysis against Senior Target Openings</small>
+              </div>
+              <span class="badge badge-soft-secondary">14 Keywords Evaluated</span>
+            </div>
+            <div class="table-responsive">
+              <table class="table table-hover align-middle mb-0">
+                <thead class="table-light text-xs text-uppercase text-muted">
+                  <tr>
+                    <th class="ps-4">Keyword / Concept</th>
+                    <th>Category</th>
+                    <th>Resume Frequency</th>
+                    <th>Target Density Range</th>
+                    <th>ATS Importance</th>
+                    <th class="text-end pe-4">Status</th>
+                  </tr>
+                </thead>
+                <tbody class="text-sm">
+                  <tr>
+                    <td class="ps-4 fw-bold text-dark">React.js / Virtual DOM</td>
+                    <td>Frontend Framework</td>
+                    <td>8 occurrences</td>
+                    <td>5 - 9 times</td>
+                    <td><span class="badge badge-soft-danger">Critical</span></td>
+                    <td class="text-end pe-4"><span class="badge badge-soft-success">Optimal</span></td>
+                  </tr>
+                  <tr>
+                    <td class="ps-4 fw-bold text-dark">TypeScript Type Systems</td>
+                    <td>Language</td>
+                    <td>6 occurrences</td>
+                    <td>4 - 8 times</td>
+                    <td><span class="badge badge-soft-danger">Critical</span></td>
+                    <td class="text-end pe-4"><span class="badge badge-soft-success">Optimal</span></td>
+                  </tr>
+                  <tr>
+                    <td class="ps-4 fw-bold text-dark">Micro-frontend Architecture</td>
+                    <td>System Design</td>
+                    <td>2 occurrences</td>
+                    <td>3 - 5 times</td>
+                    <td><span class="badge badge-soft-warning">High</span></td>
+                    <td class="text-end pe-4"><span class="badge badge-soft-warning">Slightly Low</span></td>
+                  </tr>
+                  <tr>
+                    <td class="ps-4 fw-bold text-dark">Docker & Kubernetes</td>
+                    <td>DevOps / Infra</td>
+                    <td>0 occurrences</td>
+                    <td>2 - 4 times</td>
+                    <td><span class="badge badge-soft-warning">High</span></td>
+                    <td class="text-end pe-4"><span class="badge badge-soft-danger">Missing</span></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </main>
+</div>
+
+<!-- COMPARE WITH JOB DESCRIPTION MODAL -->
+<div class="modal fade" id="jdModal" tabindex="-1">
+  <div class="modal-dialog modal-lg modal-dialog-centered">
+    <div class="modal-content border-0 shadow-lg" style="border-radius: 12px;">
+      <div class="modal-header border-bottom p-3">
+        <h6 class="modal-title fw-bold">Compare Resume against Specific Job Description</h6>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body p-4">
+        <div class="mb-3">
+          <label class="form-label text-xs fw-bold uppercase">Paste Target Job Description (JD)</label>
+          <textarea class="form-control text-sm font-monospace" rows="6" placeholder="Paste full job description text here to calculate real-time match percentage..."></textarea>
+        </div>
+        <button class="btn btn-primary-custom w-100 text-sm" onclick="runJdComparison()">
+          Run AI Cross-Match Evaluation
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST CONTAINER FOR NOTIFICATIONS -->
+<div class="toast-container position-fixed bottom-0 end-0 p-3" style="z-index: 1100;" id="toast-wrapper"></div>
+
+<!-- Bootstrap 5 JS Bundle -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/bootstrap.bundle.min.js"></script>
+
+<script>
+  // Initialize Lucide Icons
+  lucide.createIcons();
+
+  let domainChartInstance = null;
+  let skillsBarInstance = null;
+  let roleMatchInstance = null;
+
+  window.onload = function() {
+    initCharts();
+  };
+
+  // Recalculate Dashboard metrics when target role is changed
+  function recalculateForRole(roleKey) {
+    showToast(`Recalculating ATS criteria for role: ${roleKey}...`, 'info');
+
+    setTimeout(() => {
+      const gauge = document.getElementById('mainScoreGauge');
+      const text = document.getElementById('mainScoreText');
+      const badge = document.getElementById('scoreMatchBadge');
+
+      if (roleKey === 'fullstack-lead') {
+        gauge.style.strokeDashoffset = '62'; // 78%
+        text.textContent = '78';
+        badge.className = 'badge badge-soft-warning mb-2';
+        badge.textContent = 'Moderate Match (Backend Gaps)';
+      } else if (roleKey === 'system-arch') {
+        gauge.style.strokeDashoffset = '90'; // 68%
+        text.textContent = '68';
+        badge.className = 'badge badge-soft-danger mb-2';
+        badge.textContent = 'High Gap in Infrastructure';
+      } else {
+        gauge.style.strokeDashoffset = '34'; // 88%
+        text.textContent = '88';
+        badge.className = 'badge badge-soft-success mb-2';
+        badge.textContent = 'Top 6% Applicant Benchmark';
+      }
+
+      showToast('ATS Benchmark metrics recalculated successfully.', 'success');
+    }, 800);
+  }
+
+  // Copy AI Suggestion to Clipboard
+  function copyRewriteText(btn, text) {
+    // Fallback document.execCommand copy mechanism for iframe safety
+    const input = document.createElement('textarea');
+    input.value = text;
+    document.body.appendChild(input);
+    input.select();
+    document.execCommand('copy');
+    document.body.removeChild(input);
+
+    const originalText = btn.innerHTML;
+    btn.innerHTML = `<i data-lucide="check" class="w-3.5 h-3.5 me-1 inline"></i> Copied!`;
+    btn.classList.replace('btn-outline-primary', 'btn-success');
+    btn.classList.add('text-white');
+    lucide.createIcons();
+
+    setTimeout(() => {
+      btn.innerHTML = originalText;
+      btn.classList.replace('btn-success', 'btn-outline-primary');
+      btn.classList.remove('text-white');
+      lucide.createIcons();
+    }, 2000);
+
+    showToast('Copied AI rewrite suggestion to clipboard.', 'success');
+  }
+
+  // Quick Action Triggers
+  function triggerFileUpload() {
+    showToast('Opening Resume Upload Dropzone...', 'info');
+  }
+
+  function exportAnalysisReport() {
+    showToast('Generating AI ATS Evaluation PDF Report...', 'info');
+    setTimeout(() => {
+      showToast('Downloaded report: Sarah_Jenkins_ATS_Report.pdf', 'success');
+    }, 1200);
+  }
+
+  function openJdModal() {
+    new bootstrap.Modal(document.getElementById('jdModal')).show();
+  }
+
+  function runJdComparison() {
+    const modalEl = document.getElementById('jdModal');
+    bootstrap.Modal.getInstance(modalEl).hide();
+    showToast('Comparing resume text against provided JD parameters...', 'info');
+    setTimeout(() => {
+      showToast('Match Result: 89.4% Job Description Alignment!', 'success');
+    }, 1200);
+  }
+
+  function generateQuestionsFromResume() {
+    showToast('Generating tailored AI Interview questions from parsed resume...', 'info');
+    setTimeout(() => {
+      window.location.href = 'index.html';
+    }, 1000);
+  }
+
+  function addMissingSkill(skillName) {
+    showToast(`Added "${skillName}" to target preparation list.`, 'success');
+  }
+
+  // Toast Notification Component
+  function showToast(message, type = 'info') {
+    const toastWrapper = document.getElementById('toast-wrapper');
+    const bgClass = type === 'success' ? 'bg-success text-white' : type === 'warning' ? 'bg-warning text-dark' : 'bg-dark text-white';
+    
+    const toastEl = document.createElement('div');
+    toastEl.className = `toast align-items-center ${bgClass} border-0 show mb-2`;
+    toastEl.setAttribute('role', 'alert');
+    toastEl.innerHTML = `
+      <div class="d-flex">
+        <div class="toast-body text-xs font-semibold">
+          ${message}
+        </div>
+        <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+      </div>
+    `;
+    toastWrapper.appendChild(toastEl);
+
+    setTimeout(() => {
+      toastEl.remove();
+    }, 3500);
+  }
+
+  // Chart.js Initializations
+  function initCharts() {
+    // 1. Domain Competency Radar Chart
+    const ctxRadar = document.getElementById('domainRadarChart');
+    if (ctxRadar) {
+      domainChartInstance = new Chart(ctxRadar, {
+        type: 'radar',
+        data: {
+          labels: ['Frontend Core', 'System Design', 'Code Quality', 'Testing/Jest', 'Backend Async', 'DevOps/CI-CD'],
+          datasets: [{
+            label: 'Extracted Proficiency',
+            data: [96, 84, 90, 88, 72, 60],
+            backgroundColor: 'rgba(79, 70, 229, 0.2)',
+            borderColor: '#4F46E5',
+            pointBackgroundColor: '#4F46E5',
+            borderWidth: 2
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: {
+            r: { min: 0, max: 100, ticks: { stepSize: 25 } }
+          }
+        }
+      });
+    }
+
+    // 2. Skills Found vs Missing Bar Chart
+    const ctxSkills = document.getElementById('skillsBarChart');
+    if (ctxSkills) {
+      skillsBarInstance = new Chart(ctxSkills, {
+        type: 'bar',
+        data: {
+          labels: ['Frontend', 'State/Data', 'Testing', 'Backend', 'DevOps'],
+          datasets: [
+            {
+              label: 'Detected',
+              data: [8, 4, 3, 2, 1],
+              backgroundColor: '#16A34A',
+              borderRadius: 4
+            },
+            {
+              label: 'Missing Target',
+              data: [1, 1, 0, 2, 2],
+              backgroundColor: '#EF4444',
+              borderRadius: 4
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { position: 'bottom' } },
+          scales: {
+            y: { beginAtZero: true, ticks: { stepSize: 2 } }
+          }
+        }
+      });
+    }
+
+    // 3. Role Compatibility Chart
+    const ctxRole = document.getElementById('roleMatchChart');
+    if (ctxRole) {
+      roleMatchInstance = new Chart(ctxRole, {
+        type: 'bar',
+        data: {
+          labels: ['Sr. Frontend', 'Tech Lead', 'Full Stack'],
+          datasets: [{
+            data: [92, 82, 78],
+            backgroundColor: ['#4F46E5', '#F59E0B', '#64748B'],
+            borderRadius: 6
+          }]
+        },
+        options: {
+          indexAxis: 'y',
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: {
+            x: { min: 0, max: 100 }
+          }
+        }
+      });
+    }
+  }
+</script>
+</body>
+</html>
