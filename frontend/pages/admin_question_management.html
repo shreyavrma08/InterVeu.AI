@@ -1,0 +1,611 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Question Management — InterVue.AI Admin</title>
+
+  <!-- Fonts: Plus Jakarta Sans & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Bootstrap 5.3 CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <style>
+    :root {
+      --primary: #4F46E5;
+      --primary-hover: #4338CA;
+      --primary-soft: #EEF2FF;
+      --secondary: #111827;
+      --bg: #F8FAFC;
+      --card: #FFFFFF;
+      --text-primary: #111827;
+      --text-secondary: #64748B;
+      --success: #16A34A;
+      --success-soft: #DCFCE7;
+      --warning: #F59E0B;
+      --warning-soft: #FEF3C7;
+      --error: #EF4444;
+      --error-soft: #FEE2E2;
+      --border: #E2E8F0;
+      --sidebar-width: 260px;
+      --radius-lg: 16px;
+      --radius-md: 12px;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.04);
+      --shadow-md: 0 8px 24px rgba(15, 23, 42, 0.06);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg);
+      color: var(--text-primary);
+      overflow-x: hidden;
+    }
+
+    h1, h2, h3, h4, h5, h6, .brand-text, .kpi-value {
+      font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+    }
+
+    /* Sidebar */
+    .sidebar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      bottom: 0;
+      width: var(--sidebar-width);
+      background: var(--card);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      z-index: 1040;
+      transition: transform 0.25s ease;
+    }
+
+    .sidebar-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 20px 22px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .brand-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #4F46E5, #6366F1);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 12px rgba(79, 70, 229, 0.28);
+    }
+
+    .brand-text {
+      font-size: 1.15rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--secondary);
+    }
+    .brand-text span { color: var(--primary); }
+
+    .sidebar-nav {
+      flex: 1;
+      overflow-y: auto;
+      padding: 16px 12px;
+    }
+
+    .nav-section-label {
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #94A3B8;
+      padding: 10px 12px 6px;
+    }
+
+    .sidebar-link {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      color: var(--text-secondary);
+      text-decoration: none;
+      font-size: 0.875rem;
+      font-weight: 500;
+      margin-bottom: 2px;
+      transition: all 0.18s ease;
+    }
+    .sidebar-link:hover { background: #F1F5F9; color: var(--text-primary); }
+    .sidebar-link.active { background: var(--primary-soft); color: var(--primary); font-weight: 600; }
+    .sidebar-link i { width: 18px; height: 18px; }
+
+    .sidebar-footer { padding: 14px; border-top: 1px solid var(--border); }
+    .org-pill {
+      background: #F8FAFC;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .org-avatar {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      background: var(--secondary);
+      color: #fff;
+      font-weight: 700;
+      font-size: 0.8rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    /* Main Wrapper */
+    .main-wrapper {
+      margin-left: var(--sidebar-width);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      transition: margin-left 0.25s ease;
+    }
+
+    /* Topbar */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 1020;
+      height: 68px;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 28px;
+    }
+
+    .search-box { position: relative; width: 320px; max-width: 100%; }
+    .search-box input {
+      width: 100%;
+      padding: 8px 14px 8px 38px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--bg);
+      font-size: 0.875rem;
+      color: var(--text-primary);
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .search-box input:focus {
+      border-color: var(--primary);
+      background: #fff;
+      box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.12);
+    }
+    .search-box i {
+      position: absolute;
+      left: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-secondary);
+      width: 16px;
+      height: 16px;
+    }
+
+    .icon-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text-secondary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      position: relative;
+    }
+    .icon-btn:hover { border-color: #CBD5E1; color: var(--text-primary); background: var(--bg); }
+
+    .notif-dot {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--error);
+      border: 1.5px solid #fff;
+    }
+
+    .avatar {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-weight: 700;
+      font-size: 0.84rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .content-area {
+      padding: 28px;
+      max-width: 1480px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    /* Cards */
+    .iv-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .kpi-card {
+      padding: 18px 20px;
+      transition: box-shadow 0.2s ease, transform 0.2s ease;
+    }
+    .kpi-card:hover { box-shadow: var(--shadow-md); transform: translateY(-2px); }
+
+    .kpi-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .kpi-value {
+      font-size: 1.65rem;
+      font-weight: 800;
+      color: var(--secondary);
+      line-height: 1.15;
+    }
+
+    /* Buttons */
+    .btn-primary-iv {
+      background: var(--primary);
+      color: #fff;
+      border: 1px solid var(--primary);
+      border-radius: 10px;
+      font-weight: 600;
+      font-size: 0.85rem;
+      padding: 9px 15px;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      transition: all 0.18s ease;
+    }
+    .btn-primary-iv:hover {
+      background: var(--primary-hover);
+      border-color: var(--primary-hover);
+      color: #fff;
+      box-shadow: 0 4px 12px rgba(79, 70, 229, 0.24);
+    }
+
+    .btn-outline-iv {
+      background: #fff;
+      color: var(--text-primary);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-weight: 600;
+      font-size: 0.85rem;
+      padding: 9px 15px;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      transition: all 0.18s ease;
+    }
+    .btn-outline-iv:hover { background: var(--bg); border-color: #CBD5E1; color: var(--text-primary); }
+
+    /* Status & Difficulty Badges */
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .pill-approved { background: var(--success-soft); color: var(--success); }
+    .pill-pending { background: var(--warning-soft); color: #B45309; }
+    .pill-rejected { background: var(--error-soft); color: var(--error); }
+
+    .diff-easy { background: #DCFCE7; color: #166534; }
+    .diff-medium { background: #FEF3C7; color: #92400E; }
+    .diff-hard { background: #FEE2E2; color: #991B1B; }
+
+    /* Table */
+    .table > :not(caption) > * > * {
+      padding: 13px 12px;
+      border-bottom-color: #F1F5F9;
+    }
+    .table thead th {
+      font-size: 0.73rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-secondary);
+      background: #F8FAFC;
+      white-space: nowrap;
+    }
+
+    /* Form Controls */
+    .form-label { font-size: 0.82rem; font-weight: 600; color: #334155; margin-bottom: 5px; }
+    .form-control, .form-select { border-radius: 10px; border-color: var(--border); font-size: 0.86rem; }
+    .form-control:focus, .form-select:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.12);
+    }
+
+    /* Duplicate warning */
+    .dup-alert {
+      background: #FFFBEB;
+      border: 1px solid #FDE68A;
+      color: #92400E;
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 0.82rem;
+      display: none;
+    }
+
+    /* Generated AI Preview Card */
+    .ai-preview-card {
+      background: #F8FAFC;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+
+    /* Mobile Sidebar */
+    .sidebar-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.4);
+      z-index: 1030;
+    }
+
+    @media (max-width: 991.98px) {
+      .sidebar { transform: translateX(-100%); }
+      .sidebar.show { transform: translateX(0); }
+      .sidebar-backdrop.show { display: block; }
+      .main-wrapper { margin-left: 0; }
+      .content-area { padding: 18px; }
+      .topbar { padding: 0 16px; }
+      .search-box { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Mobile Backdrop -->
+  <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
+  <!-- Sidebar -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-brand">
+      <div class="brand-icon">
+        <i data-lucide="sparkles" style="width:20px;height:20px;"></i>
+      </div>
+      <div class="brand-text">InterVue<span>.AI</span></div>
+    </div>
+
+    <nav class="sidebar-nav" aria-label="Admin navigation">
+      <div class="nav-section-label">Admin &amp; Content</div>
+      <a href="recruiter-dashboard.html" class="sidebar-link"><i data-lucide="layout-dashboard"></i> Dashboard</a>
+      <a href="job-management.html" class="sidebar-link"><i data-lucide="briefcase"></i> Job Management</a>
+      <a href="#" class="sidebar-link"><i data-lucide="users"></i> Candidates</a>
+      <a href="#" class="sidebar-link"><i data-lucide="calendar-clock"></i> Interview Management</a>
+      <a href="#" class="sidebar-link"><i data-lucide="clipboard-check"></i> Candidate Evaluation</a>
+      <a href="question-management.html" class="sidebar-link active"><i data-lucide="database"></i> Question Management</a>
+
+      <div class="nav-section-label mt-3">Platform</div>
+      <a href="#" class="sidebar-link"><i data-lucide="bar-chart-3"></i> Reports</a>
+      <a href="#" class="sidebar-link"><i data-lucide="settings"></i> Settings</a>
+    </nav>
+
+    <div class="sidebar-footer">
+      <div class="org-pill">
+        <div class="org-avatar">AD</div>
+        <div class="overflow-hidden">
+          <div class="fw-bold text-truncate" style="font-size:0.82rem;">Admin Workspace</div>
+          <div class="text-secondary" style="font-size:0.72rem;">Question Bank v2</div>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Main Content -->
+  <div class="main-wrapper">
+    <!-- Topbar -->
+    <header class="topbar">
+      <div class="d-flex align-items-center gap-3">
+        <button class="icon-btn d-lg-none" id="menuToggle" aria-label="Toggle navigation">
+          <i data-lucide="menu" style="width:18px;height:18px;"></i>
+        </button>
+        <div class="search-box">
+          <i data-lucide="search"></i>
+          <input type="text" id="globalSearch" placeholder="Search questions, ID, topic, tags..." aria-label="Search questions" />
+        </div>
+      </div>
+
+      <div class="d-flex align-items-center gap-2">
+        <button class="icon-btn" title="Notifications" aria-label="Notifications">
+          <i data-lucide="bell" style="width:18px;height:18px;"></i>
+          <span class="notif-dot"></span>
+        </button>
+        <div class="dropdown">
+          <button class="btn d-flex align-items-center gap-2 border-0 bg-transparent px-2 py-1" data-bs-toggle="dropdown" aria-expanded="false">
+            <div class="avatar">PS</div>
+            <div class="text-start d-none d-md-block">
+              <div style="font-size:0.84rem;font-weight:600;line-height:1.2;">Priya Sharma</div>
+              <div style="font-size:0.72rem;color:var(--text-secondary);">Platform Admin</div>
+            </div>
+            <i data-lucide="chevron-down" style="width:15px;height:15px;color:var(--text-secondary);"></i>
+          </button>
+          <ul class="dropdown-menu dropdown-menu-end shadow-sm border-0" style="border-radius:12px;">
+            <li><a class="dropdown-item py-2" href="#">Profile</a></li>
+            <li><a class="dropdown-item py-2" href="#">Settings</a></li>
+            <li><hr class="dropdown-divider" /></li>
+            <li><a class="dropdown-item py-2 text-danger" href="#">Sign Out</a></li>
+          </ul>
+        </div>
+      </div>
+    </header>
+
+    <!-- Page Body -->
+    <main class="content-area">
+      <!-- Header -->
+      <div class="d-flex flex-column flex-xl-row justify-content-between align-items-xl-center gap-3 mb-4">
+        <div>
+          <nav aria-label="breadcrumb">
+            <ol class="breadcrumb mb-1" style="font-size:0.78rem;">
+              <li class="breadcrumb-item"><a href="recruiter-dashboard.html" class="text-decoration-none text-secondary">Admin</a></li>
+              <li class="breadcrumb-item active text-primary fw-semibold" aria-current="page">Question Management</li>
+            </ol>
+          </nav>
+          <h1 class="h3 fw-bold mb-1" style="letter-spacing:-0.02em;">Question Management</h1>
+          <p class="text-secondary mb-0" style="font-size:0.9rem;">
+            Curate, review, version, import, and generate interview &amp; assessment questions across the InterVue.AI bank.
+          </p>
+        </div>
+
+        <div class="d-flex flex-wrap gap-2">
+          <label class="btn-outline-iv mb-0" style="cursor:pointer;">
+            <i data-lucide="upload" style="width:15px;height:15px;"></i> Bulk Import
+            <input type="file" id="bulkImportInput" accept=".json,.csv" class="d-none" />
+          </label>
+          <button class="btn-outline-iv" id="exportQuestionsBtn">
+            <i data-lucide="download" style="width:15px;height:15px;"></i> Export
+          </button>
+          <button class="btn-outline-iv" data-bs-toggle="modal" data-bs-target="#aiGeneratorModal">
+            <i data-lucide="sparkles" style="width:15px;height:15px;color:var(--primary);"></i> AI Generator
+          </button>
+          <button class="btn-primary-iv" id="openAddQuestionBtn">
+            <i data-lucide="plus" style="width:16px;height:16px;"></i> Add Question
+          </button>
+        </div>
+      </div>
+
+      <!-- Review Governance Notice -->
+      <div class="alert d-flex align-items-start gap-2 mb-4" style="background:var(--primary-soft);border:1px solid #C7D2FE;color:#312E81;border-radius:12px;font-size:0.84rem;" role="note">
+        <i data-lucide="shield-check" style="width:18px;height:18px;flex-shrink:0;margin-top:2px;"></i>
+        <div>
+          <strong>Quality Gate:</strong> All AI-generated questions enter the bank as <strong>Pending Review</strong> and cannot appear in live candidate assessments until an administrator approves them.
+        </div>
+      </div>
+
+      <!-- 6 KPI Cards -->
+      <section class="row g-3 mb-4" id="kpiGrid"></section>
+
+      <!-- Filters & Table -->
+      <section class="iv-card p-3 p-md-4">
+        <div class="row g-2 align-items-center mb-3">
+          <div class="col-md-3">
+            <input type="text" id="tableSearch" class="form-control" placeholder="Search keyword, ID, or tag..." />
+          </div>
+          <div class="col-6 col-md-2">
+            <select id="subjectFilter" class="form-select">
+              <option value="all">All Subjects</option>
+              <option value="Python & Backend">Python &amp; Backend</option>
+              <option value="JavaScript & Frontend">JavaScript &amp; Frontend</option>
+              <option value="DSA & Algorithms">DSA &amp; Algorithms</option>
+              <option value="Databases & SQL">Databases &amp; SQL</option>
+              <option value="HR & Behavioural">HR &amp; Behavioural</option>
+              <option value="Aptitude">Aptitude</option>
+            </select>
+          </div>
+          <div class="col-6 col-md-2">
+            <select id="topicFilter" class="form-select">
+              <option value="all">All Topics</option>
+              <option value="REST APIs">REST APIs</option>
+              <option value="Async Programming">Async Programming</option>
+              <option value="Graphs">Graphs</option>
+              <option value="Indexing & Joins">Indexing &amp; Joins</option>
+              <option value="Conflict Resolution">Conflict Resolution</option>
+              <option value="Probability">Probability</option>
+              <option value="React Hooks">React Hooks</option>
+            </select>
+          </div>
+          <div class="col-4 col-md-1">
+            <select id="diffFilter" class="form-select">
+              <option value="all">Diff.</option>
+              <option value="Easy">Easy</option>
+              <option value="Medium">Medium</option>
+              <option value="Hard">Hard</option>
+            </select>
+          </div>
+          <div class="col-4 col-md-2">
+            <select id="typeFilter" class="form-select">
+              <option value="all">All Types</option>
+              <option value="Technical">Technical</option>
+              <option value="HR">HR</option>
+              <option value="Coding">Coding</option>
+              <option value="MCQ">MCQ</option>
+            </select>
+          </div>
+          <div class="col-4 col-md-2">
+            <select id="statusFilter" class="form-select">
+              <option value="all">All Status</option>
+              <option value="Approved">Approved</option>
+              <option value="Pending Review">Pending Review</option>
+              <option value="Rejected">Rejected</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="table-responsive">
+          <table class="table align-middle mb-0" style="font-size:0.85rem;">
+            <thead>
+              <tr>
+                <th>Question ID</th>
+                <th>Question Title</th>
+                <th>Subject</th>
+                <th>Topic</th>
+                <th>Difficulty</th>
+                <th>Type</th>
+                <th>Created Date</th>
+                <th>Review Status</th>
+                <th class="text-end">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="questionsTableBody"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Modal: Add / Edit Question -->
+  <div class="modal fade" id="questionFormModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+      <div class="modal-content border-0 shadow" style="border-radius:16px;">
+        <div class="modal-header border-bottom">
+          <div>
+            <h5 class="modal-title fw-bold mb-0" id="questionModalTitle">Add New Question</h5>
+            <div class="text-secondary small">Create or update a question bank entry with automatic version tracking.</div>
+          </div>
+          <button type="button" class="btn-close"
