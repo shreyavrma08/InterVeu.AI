@@ -1,0 +1,1158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Super Admin Dashboard — InterVue.AI</title>
+
+  <!-- Fonts: Plus Jakarta Sans & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Bootstrap 5.3 CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <!-- Chart.js 4.4 -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+
+  <style>
+    :root {
+      --primary: #4F46E5;
+      --primary-hover: #4338CA;
+      --primary-soft: #EEF2FF;
+      --secondary: #111827;
+      --bg: #F8FAFC;
+      --card: #FFFFFF;
+      --text-primary: #111827;
+      --text-secondary: #64748B;
+      --success: #16A34A;
+      --success-soft: #DCFCE7;
+      --warning: #F59E0B;
+      --warning-soft: #FEF3C7;
+      --error: #EF4444;
+      --error-soft: #FEE2E2;
+      --border: #E2E8F0;
+      --sidebar-width: 268px;
+      --radius-lg: 16px;
+      --radius-md: 12px;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.04);
+      --shadow-md: 0 8px 24px rgba(15, 23, 42, 0.06);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg);
+      color: var(--text-primary);
+      overflow-x: hidden;
+    }
+
+    h1, h2, h3, h4, h5, h6, .brand-text, .kpi-value {
+      font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+    }
+
+    /* Sidebar */
+    .sidebar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      bottom: 0;
+      width: var(--sidebar-width);
+      background: var(--card);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      z-index: 1040;
+      transition: transform 0.25s ease;
+    }
+
+    .sidebar-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 20px 22px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .brand-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #4F46E5, #6366F1);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 12px rgba(79, 70, 229, 0.28);
+    }
+
+    .brand-text {
+      font-size: 1.15rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--secondary);
+    }
+    .brand-text span { color: var(--primary); }
+
+    .sidebar-nav {
+      flex: 1;
+      overflow-y: auto;
+      padding: 14px 12px;
+    }
+
+    .nav-section-label {
+      font-size: 0.68rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #94A3B8;
+      padding: 10px 12px 6px;
+    }
+
+    .sidebar-link {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 12px;
+      border-radius: 10px;
+      color: var(--text-secondary);
+      text-decoration: none;
+      font-size: 0.855rem;
+      font-weight: 500;
+      margin-bottom: 2px;
+      transition: all 0.18s ease;
+    }
+    .sidebar-link:hover { background: #F1F5F9; color: var(--text-primary); }
+    .sidebar-link.active { background: var(--primary-soft); color: var(--primary); font-weight: 600; }
+    .sidebar-link i { width: 17px; height: 17px; flex-shrink: 0; }
+
+    .sidebar-footer { padding: 14px; border-top: 1px solid var(--border); }
+    .admin-pill {
+      background: linear-gradient(135deg, #111827, #1E293B);
+      color: #fff;
+      border-radius: 12px;
+      padding: 12px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    /* Main Wrapper */
+    .main-wrapper {
+      margin-left: var(--sidebar-width);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      transition: margin-left 0.25s ease;
+    }
+
+    /* Topbar */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 1020;
+      height: 68px;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 28px;
+    }
+
+    .search-box { position: relative; width: 320px; max-width: 100%; }
+    .search-box input {
+      width: 100%;
+      padding: 8px 14px 8px 38px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--bg);
+      font-size: 0.87rem;
+      color: var(--text-primary);
+      outline: none;
+    }
+    .search-box input:focus {
+      border-color: var(--primary);
+      background: #fff;
+      box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.12);
+    }
+    .search-box i {
+      position: absolute;
+      left: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-secondary);
+      width: 16px;
+      height: 16px;
+    }
+
+    .icon-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text-secondary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      position: relative;
+    }
+    .icon-btn:hover { border-color: #CBD5E1; color: var(--text-primary); background: var(--bg); }
+
+    .notif-dot {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--error);
+      border: 1.5px solid #fff;
+    }
+
+    .avatar {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: var(--secondary);
+      color: #fff;
+      font-weight: 700;
+      font-size: 0.84rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .content-area {
+      padding: 28px;
+      max-width: 1520px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    /* Cards */
+    .iv-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .kpi-card {
+      padding: 18px 20px;
+      transition: box-shadow 0.2s ease, transform 0.2s ease;
+    }
+    .kpi-card:hover { box-shadow: var(--shadow-md); transform: translateY(-2px); }
+
+    .kpi-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .kpi-value {
+      font-size: 1.55rem;
+      font-weight: 800;
+      color: var(--secondary);
+      line-height: 1.15;
+    }
+
+    /* Buttons */
+    .btn-primary-iv {
+      background: var(--primary);
+      color: #fff;
+      border: 1px solid var(--primary);
+      border-radius: 10px;
+      font-weight: 600;
+      font-size: 0.84rem;
+      padding: 8px 14px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.18s ease;
+    }
+    .btn-primary-iv:hover {
+      background: var(--primary-hover);
+      border-color: var(--primary-hover);
+      color: #fff;
+      box-shadow: 0 4px 12px rgba(79, 70, 229, 0.24);
+    }
+
+    .btn-outline-iv {
+      background: #fff;
+      color: var(--text-primary);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-weight: 600;
+      font-size: 0.84rem;
+      padding: 8px 14px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.18s ease;
+    }
+    .btn-outline-iv:hover { background: var(--bg); border-color: #CBD5E1; color: var(--text-primary); }
+
+    /* Charts */
+    .chart-box { position: relative; height: 250px; width: 100%; }
+
+    /* Badges */
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.73rem;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .pill-success { background: var(--success-soft); color: var(--success); }
+    .pill-warning { background: var(--warning-soft); color: #B45309; }
+    .pill-error { background: var(--error-soft); color: var(--error); }
+    .pill-primary { background: var(--primary-soft); color: var(--primary); }
+    .pill-neutral { background: #F1F5F9; color: #475569; }
+
+    /* Table */
+    .table > :not(caption) > * > * {
+      padding: 12px 12px;
+      border-bottom-color: #F1F5F9;
+    }
+    .table thead th {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-secondary);
+      background: #F8FAFC;
+      white-space: nowrap;
+    }
+
+    /* Health Dot */
+    .health-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+    .dot-ok { background: var(--success); box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.2); }
+    .dot-warn { background: var(--warning); box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.2); }
+
+    /* Form Controls */
+    .form-control, .form-select { border-radius: 10px; border-color: var(--border); font-size: 0.85rem; }
+    .form-control:focus, .form-select:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.12);
+    }
+
+    /* Section anchors */
+    .section-anchor { scroll-margin-top: 84px; }
+
+    /* Mobile Sidebar */
+    .sidebar-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.4);
+      z-index: 1030;
+    }
+
+    @media (max-width: 991.98px) {
+      .sidebar { transform: translateX(-100%); }
+      .sidebar.show { transform: translateX(0); }
+      .sidebar-backdrop.show { display: block; }
+      .main-wrapper { margin-left: 0; }
+      .content-area { padding: 18px; }
+      .topbar { padding: 0 16px; }
+      .search-box { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Mobile Backdrop -->
+  <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
+  <!-- Sidebar -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-brand">
+      <div class="brand-icon">
+        <i data-lucide="shield" style="width:19px;height:19px;"></i>
+      </div>
+      <div class="brand-text">InterVue<span>.AI</span></div>
+    </div>
+
+    <nav class="sidebar-nav" aria-label="Super Admin navigation">
+      <div class="nav-section-label">Administration</div>
+      <a href="#overviewSection" class="sidebar-link active"><i data-lucide="layout-dashboard"></i> Overview</a>
+      <a href="#usersSection" class="sidebar-link"><i data-lucide="users"></i> User Management</a>
+      <a href="#usersSection" class="sidebar-link" onclick="filterRoleFromSidebar('Recruiter')"><i data-lucide="building-2"></i> Recruiter Management</a>
+      <a href="#usersSection" class="sidebar-link" onclick="filterRoleFromSidebar('Candidate')"><i data-lucide="user-check"></i> Candidate Management</a>
+      <a href="#securitySection" class="sidebar-link"><i data-lucide="key-round"></i> Role &amp; Permissions</a>
+
+      <div class="nav-section-label mt-2">Platform Content</div>
+      <a href="question-management.html" class="sidebar-link"><i data-lucide="database"></i> Question Bank</a>
+      <a href="recruiter-dashboard.html" class="sidebar-link"><i data-lucide="calendar-clock"></i> Interview Management</a>
+
+      <div class="nav-section-label mt-2">Monitoring &amp; Security</div>
+      <a href="#analyticsSection" class="sidebar-link"><i data-lucide="bar-chart-3"></i> Platform Analytics</a>
+      <a href="#securitySection" class="sidebar-link"><i data-lucide="activity"></i> System Activity</a>
+      <a href="#securitySection" class="sidebar-link"><i data-lucide="lock"></i> Security Settings</a>
+    </nav>
+
+    <div class="sidebar-footer">
+      <div class="admin-pill">
+        <div class="brand-icon" style="width:32px;height:32px;box-shadow:none;">
+          <i data-lucide="cpu" style="width:16px;height:16px;"></i>
+        </div>
+        <div class="overflow-hidden">
+          <div class="fw-bold text-truncate" style="font-size:0.8rem;">Super Admin Console</div>
+          <div style="font-size:0.7rem;color:#94A3B8;">Full Platform Access</div>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Main Content -->
+  <div class="main-wrapper">
+    <!-- Topbar -->
+    <header class="topbar">
+      <div class="d-flex align-items-center gap-3">
+        <button class="icon-btn d-lg-none" id="menuToggle" aria-label="Toggle navigation">
+          <i data-lucide="menu" style="width:18px;height:18px;"></i>
+        </button>
+        <div class="search-box">
+          <i data-lucide="search"></i>
+          <input type="text" id="globalSearch" placeholder="Search users, logs, roles, events..." aria-label="Global search" />
+        </div>
+      </div>
+
+      <div class="d-flex align-items-center gap-2">
+        <span class="status-pill pill-success d-none d-md-inline-flex">
+          <span class="health-dot dot-ok"></span> All Systems Operational
+        </span>
+        <button class="icon-btn" title="Notifications" aria-label="Notifications">
+          <i data-lucide="bell" style="width:18px;height:18px;"></i>
+          <span class="notif-dot"></span>
+        </button>
+        <div class="dropdown">
+          <button class="btn d-flex align-items-center gap-2 border-0 bg-transparent px-2 py-1" data-bs-toggle="dropdown" aria-expanded="false">
+            <div class="avatar">SA</div>
+            <div class="text-start d-none d-md-block">
+              <div style="font-size:0.84rem;font-weight:600;line-height:1.2;">Siddharth Rao</div>
+              <div style="font-size:0.72rem;color:var(--text-secondary);">Super Admin</div>
+            </div>
+            <i data-lucide="chevron-down" style="width:15px;height:15px;color:var(--text-secondary);"></i>
+          </button>
+          <ul class="dropdown-menu dropdown-menu-end shadow-sm border-0" style="border-radius:12px;">
+            <li><a class="dropdown-item py-2" href="#securitySection">Security Settings</a></li>
+            <li><a class="dropdown-item py-2" href="#" id="menuExportBtn">Export Platform Snapshot</a></li>
+            <li><hr class="dropdown-divider" /></li>
+            <li><a class="dropdown-item py-2 text-danger" href="#">Sign Out</a></li>
+          </ul>
+        </div>
+      </div>
+    </header>
+
+    <!-- Page Body -->
+    <main class="content-area">
+      <!-- Header & Controls -->
+      <div class="d-flex flex-column flex-xl-row justify-content-between align-items-xl-center gap-3 mb-4 section-anchor" id="overviewSection">
+        <div>
+          <h1 class="h3 fw-bold mb-1" style="letter-spacing:-0.02em;">Super Admin Dashboard</h1>
+          <p class="text-secondary mb-0" style="font-size:0.9rem;">
+            Platform-wide user governance, analytics, AI API monitoring, security logs, and system health.
+          </p>
+        </div>
+
+        <div class="d-flex flex-wrap align-items-center gap-2">
+          <select id="globalDateRange" class="form-select form-select-sm w-auto" style="height:38px;">
+            <option value="7d">Last 7 Days</option>
+            <option value="30d" selected>Last 30 Days</option>
+            <option value="90d">Last 90 Days</option>
+          </select>
+          <button class="btn-outline-iv" id="exportAnalyticsBtn">
+            <i data-lucide="download" style="width:15px;height:15px;"></i> Export Analytics (JSON)
+          </button>
+          <button class="btn-primary-iv" id="exportUsersCsvBtn">
+            <i data-lucide="file-spreadsheet" style="width:15px;height:15px;"></i> Export Users (CSV)
+          </button>
+        </div>
+      </div>
+
+      <!-- 8 Overview Statistics -->
+      <section class="row g-3 mb-4" id="kpiGrid"></section>
+
+      <!-- System Health Strip -->
+      <section class="iv-card p-3 mb-4">
+        <div class="row g-3 align-items-center">
+          <div class="col-6 col-md-3 d-flex align-items-center gap-2">
+            <span class="health-dot dot-ok"></span>
+            <div class="small">
+              <div class="fw-semibold">FastAPI Backend</div>
+              <div class="text-secondary" style="font-size:0.74rem;">Healthy • 42ms avg</div>
+            </div>
+          </div>
+          <div class="col-6 col-md-3 d-flex align-items-center gap-2">
+            <span class="health-dot dot-ok"></span>
+            <div class="small">
+              <div class="fw-semibold">SQLite / Database</div>
+              <div class="text-secondary" style="font-size:0.74rem;">Connected • 99.98% uptime</div>
+            </div>
+          </div>
+          <div class="col-6 col-md-3 d-flex align-items-center gap-2">
+            <span class="health-dot dot-ok"></span>
+            <div class="small">
+              <div class="fw-semibold">AI Evaluation API</div>
+              <div class="text-secondary" style="font-size:0.74rem;">Operational • 184k reqs</div>
+            </div>
+          </div>
+          <div class="col-6 col-md-3 d-flex align-items-center gap-2">
+            <span class="health-dot dot-warn"></span>
+            <div class="small">
+              <div class="fw-semibold">Email Queue</div>
+              <div class="text-secondary" style="font-size:0.74rem;">Mild delay • 14 pending</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Platform Analytics Charts (7 Visualizations) -->
+      <section class="section-anchor mb-4" id="analyticsSection">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <h2 class="h5 fw-bold mb-0">Platform Analytics</h2>
+          <span class="text-secondary small">Demonstration data — ready for FastAPI aggregation endpoints</span>
+        </div>
+
+        <div class="row g-4 mb-4">
+          <div class="col-lg-6">
+            <div class="iv-card p-4 h-100">
+              <h3 class="h6 fw-bold mb-1">1. User Registration Trends</h3>
+              <p class="text-secondary small mb-3">New candidates and recruiters joining over time</p>
+              <div class="chart-box"><canvas id="userRegChart"></canvas></div>
+            </div>
+          </div>
+          <div class="col-lg-6">
+            <div class="iv-card p-4 h-100">
+              <h3 class="h6 fw-bold mb-1">2. Interview Activity Trends</h3>
+              <p class="text-secondary small mb-3">Scheduled vs completed AI &amp; recruiter interviews</p>
+              <div class="chart-box"><canvas id="interviewTrendChart"></canvas></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="row g-4 mb-4">
+          <div class="col-lg-4">
+            <div class="iv-card p-4 h-100">
+              <h3 class="h6 fw-bold mb-1">3. Candidate Performance Distribution</h3>
+              <p class="text-secondary small mb-3">Score buckets across completed assessments</p>
+              <div class="chart-box"><canvas id="perfDistChart"></canvas></div>
+            </div>
+          </div>
+          <div class="col-lg-4">
+            <div class="iv-card p-4 h-100">
+              <h3 class="h6 fw-bold mb-1">4. Recruiter Activity</h3>
+              <p class="text-secondary small mb-3">Jobs posted, interviews run, and shortlists</p>
+              <div class="chart-box"><canvas id="recruiterActivityChart"></canvas></div>
+            </div>
+          </div>
+          <div class="col-lg-4">
+            <div class="iv-card p-4 h-100">
+              <h3 class="h6 fw-bold mb-1">5. Assessment Completion Rates</h3>
+              <p class="text-secondary small mb-3">Completion percentage by assessment category</p>
+              <div class="chart-box"><canvas id="completionRateChart"></canvas></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="row g-4">
+          <div class="col-lg-6">
+            <div class="iv-card p-4 h-100">
+              <h3 class="h6 fw-bold mb-1">6. Most Popular Job Roles</h3>
+              <p class="text-secondary small mb-3">Total candidate applications by target role</p>
+              <div class="chart-box"><canvas id="popularRolesChart"></canvas></div>
+            </div>
+          </div>
+          <div class="col-lg-6">
+            <div class="iv-card p-4 h-100">
+              <h3 class="h6 fw-bold mb-1">7. Platform Usage Statistics</h3>
+              <p class="text-secondary small mb-3">Active sessions &amp; AI API calls per module</p>
+              <div class="chart-box"><canvas id="platformUsageChart"></canvas></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- User Management Table -->
+      <section class="iv-card p-4 mb-4 section-anchor" id="usersSection">
+        <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-2 mb-3">
+          <div>
+            <h2 class="h5 fw-bold mb-1">User Management</h2>
+            <p class="text-secondary small mb-0">Manage candidate, recruiter, and administrator accounts across InterVue.AI</p>
+          </div>
+          <div class="d-flex flex-wrap gap-2">
+            <input type="text" id="userSearch" class="form-control form-control-sm" placeholder="Search name or email..." style="width:200px;" />
+            <select id="userRoleFilter" class="form-select form-select-sm w-auto">
+              <option value="all">All Roles</option>
+              <option value="Candidate">Candidate</option>
+              <option value="Recruiter">Recruiter</option>
+              <option value="Admin">Admin</option>
+            </select>
+            <select id="userStatusFilter" class="form-select form-select-sm w-auto">
+              <option value="all">All Status</option>
+              <option value="Active">Active</option>
+              <option value="Deactivated">Deactivated</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="table-responsive">
+          <table class="table align-middle mb-0" style="font-size:0.85rem;">
+            <thead>
+              <tr>
+                <th>User</th>
+                <th>Role</th>
+                <th>Organization / Track</th>
+                <th>Created Date</th>
+                <th>Account Status</th>
+                <th class="text-end">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="usersTableBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Security, Permissions & System Activity -->
+      <section class="section-anchor" id="securitySection">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <h2 class="h5 fw-bold mb-0">Security &amp; System Management</h2>
+          <span class="badge bg-light text-secondary border">Permission-Controlled</span>
+        </div>
+
+        <div class="iv-card p-3 p-md-4">
+          <ul class="nav nav-pills mb-3 gap-2" id="securityTabs" role="tablist">
+            <li class="nav-item"><button class="nav-link active" data-bs-toggle="pill" data-bs-target="#tab-permissions">Role Permissions</button></li>
+            <li class="nav-item"><button class="nav-link" data-bs-toggle="pill" data-bs-target="#tab-activity">Admin Activity Logs</button></li>
+            <li class="nav-item"><button class="nav-link" data-bs-toggle="pill" data-bs-target="#tab-logins">Login &amp; Failed Auth</button></li>
+            <li class="nav-item"><button class="nav-link" data-bs-toggle="pill" data-bs-target="#tab-api">API Monitoring</button></li>
+            <li class="nav-item"><button class="nav-link" data-bs-toggle="pill" data-bs-target="#tab-errors">Error Logs</button></li>
+          </ul>
+
+          <div class="tab-content">
+            <!-- Role-based Permissions -->
+            <div class="tab-pane fade show active" id="tab-permissions">
+              <div class="table-responsive">
+                <table class="table align-middle mb-0" style="font-size:0.85rem;">
+                  <thead>
+                    <tr>
+                      <th>Role</th>
+                      <th>Manage Users</th>
+                      <th>Manage Jobs</th>
+                      <th>Approve AI Questions</th>
+                      <th>View Analytics</th>
+                      <th>Export Data</th>
+                    </tr>
+                  </thead>
+                  <tbody id="permissionsBody"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- Admin Activity Logs -->
+            <div class="tab-pane fade" id="tab-activity">
+              <div class="table-responsive">
+                <table class="table align-middle mb-0" style="font-size:0.85rem;">
+                  <thead><tr><th>Timestamp</th><th>Admin</th><th>Action</th><th>Target</th></tr></thead>
+                  <tbody id="adminLogsBody"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- Login & Failed Auth -->
+            <div class="tab-pane fade" id="tab-logins">
+              <div class="table-responsive">
+                <table class="table align-middle mb-0" style="font-size:0.85rem;">
+                  <thead><tr><th>Timestamp</th><th>Email</th><th>IP Address</th><th>Status</th></tr></thead>
+                  <tbody id="loginLogsBody"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- API Usage Monitoring -->
+            <div class="tab-pane fade" id="tab-api">
+              <div class="table-responsive">
+                <table class="table align-middle mb-0" style="font-size:0.85rem;">
+                  <thead><tr><th>Endpoint</th><th>Requests (30d)</th><th>Avg Latency</th><th>Error Rate</th></tr></thead>
+                  <tbody id="apiLogsBody"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- Error Logs -->
+            <div class="tab-pane fade" id="tab-errors">
+              <div class="table-responsive">
+                <table class="table align-middle mb-0" style="font-size:0.85rem;">
+                  <thead><tr><th>Time</th><th>Service</th><th>Severity</th><th>Message</th></tr></thead>
+                  <tbody id="errorLogsBody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Modal: View User Details -->
+  <div class="modal fade" id="userDetailModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content border-0 shadow" style="border-radius:16px;">
+        <div class="modal-header border-bottom">
+          <h5 class="modal-title fw-bold">User Details</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body" id="userDetailBody"></div>
+        <div class="modal-footer border-top">
+          <button type="button" class="btn-outline-iv" data-bs-dismiss="modal">Close</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Confirmation for Sensitive Actions -->
+  <div class="modal fade" id="confirmActionModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content border-0 shadow" style="border-radius:16px;">
+        <div class="modal-header border-bottom">
+          <h5 class="modal-title fw-bold" id="confirmModalTitle">Confirm Action</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <p class="text-secondary small mb-0" id="confirmModalMessage"></p>
+        </div>
+        <div class="modal-footer border-top">
+          <button type="button" class="btn-outline-iv" data-bs-dismiss="modal">Cancel</button>
+          <button type="button" class="btn-primary-iv" id="confirmModalProceedBtn">Confirm</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div class="toast-container position-fixed bottom-0 end-0 p-3" style="z-index:1090;">
+    <div id="liveToast" class="toast align-items-center text-bg-dark border-0" role="alert" aria-live="polite" aria-atomic="true">
+      <div class="d-flex">
+        <div class="toast-body" id="toastMessage">Done.</div>
+        <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bootstrap 5 JS Bundle -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+  <script>
+    // =========================================================================
+    // Demonstration Data (Replace with FastAPI: GET /api/v1/admin/overview)
+    // =========================================================================
+    const KPI_DATA = {
+      "7d": [
+        { label: "Total Registered Users", value: "12,480", icon: "users", color: "#4F46E5", delta: "+312" },
+        { label: "Active Candidates", value: "4,920", icon: "user-check", color: "#0EA5E9", delta: "+6.4%" },
+        { label: "Registered Recruiters", value: "648", icon: "building-2", color: "#8B5CF6", delta: "+18" },
+        { label: "Interviews Conducted", value: "1,840", icon: "mic", color: "#16A34A", delta: "+11%" },
+        { label: "Assessments Completed", value: "3,412", icon: "clipboard-check", color: "#0D9488", delta: "+9%" },
+        { label: "Total Job Postings", value: "1,126", icon: "briefcase", color: "#F59E0B", delta: "+42" },
+        { label: "AI API Usage", value: "42.8K", icon: "sparkles", color: "#EC4899", delta: "reqs" },
+        { label: "Platform Activity", value: "96.4%", icon: "activity", color: "#16A34A", delta: "active" }
+      ],
+      "30d": [
+        { label: "Total Registered Users", value: "12,480", icon: "users", color: "#4F46E5", delta: "+1,240" },
+        { label: "Active Candidates", value: "8,310", icon: "user-check", color: "#0EA5E9", delta: "+14.2%" },
+        { label: "Registered Recruiters", value: "648", icon: "building-2", color: "#8B5CF6", delta: "+64" },
+        { label: "Interviews Conducted", value: "7,920", icon: "mic", color: "#16A34A", delta: "+22%" },
+        { label: "Assessments Completed", value: "14,680", icon: "clipboard-check", color: "#0D9488", delta: "+19%" },
+        { label: "Total Job Postings", value: "1,126", icon: "briefcase", color: "#F59E0B", delta: "+158" },
+        { label: "AI API Usage", value: "184K", icon: "sparkles", color: "#EC4899", delta: "reqs" },
+        { label: "Platform Activity", value: "94.8%", icon: "activity", color: "#16A34A", delta: "active" }
+      ],
+      "90d": [
+        { label: "Total Registered Users", value: "12,480", icon: "users", color: "#4F46E5", delta: "+3,920" },
+        { label: "Active Candidates", value: "9,840", icon: "user-check", color: "#0EA5E9", delta: "+28%" },
+        { label: "Registered Recruiters", value: "648", icon: "building-2", color: "#8B5CF6", delta: "+190" },
+        { label: "Interviews Conducted", value: "21,450", icon: "mic", color: "#16A34A", delta: "+36%" },
+        { label: "Assessments Completed", value: "41,200", icon: "clipboard-check", color: "#0D9488", delta: "+31%" },
+        { label: "Total Job Postings", value: "1,126", icon: "briefcase", color: "#F59E0B", delta: "+410" },
+        { label: "AI API Usage", value: "512K", icon: "sparkles", color: "#EC4899", delta: "reqs" },
+        { label: "Platform Activity", value: "93.2%", icon: "activity", color: "#16A34A", delta: "active" }
+      ]
+    };
+
+    let USERS = [
+      { id: "USR-201", name: "Aarav Patel", email: "aarav.patel@example.com", role: "Candidate", org: "Full-Stack Track", created: "2026-10-12", status: "Active", lastLogin: "20 Dec 2026, 05:10 PM" },
+      { id: "USR-202", name: "Priya Sharma", email: "priya.sharma@nexgen.io", role: "Recruiter", org: "NexGen Technologies", created: "2026-09-20", status: "Active", lastLogin: "20 Dec 2026, 06:02 PM" },
+      { id: "USR-203", name: "Ananya Iyer", email: "ananya.iyer@example.com", role: "Candidate", org: "Backend Track", created: "2026-11-04", status: "Active", lastLogin: "19 Dec 2026, 09:40 PM" },
+      { id: "USR-204", name: "Vikram Desai", email: "vikram.desai@cloudops.in", role: "Recruiter", org: "CloudOps India", created: "2026-08-14", status: "Deactivated", lastLogin: "02 Dec 2026, 02:15 PM" },
+      { id: "USR-205", name: "Meera Krishnan", email: "meera.k@intervue.ai", role: "Admin", org: "Platform Ops", created: "2026-06-01", status: "Active", lastLogin: "20 Dec 2026, 04:30 PM" },
+      { id: "USR-206", name: "Rohan Verma", email: "rohan.v@example.com", role: "Candidate", org: "Data Analyst Track", created: "2026-12-01", status: "Active", lastLogin: "20 Dec 2026, 11:20 AM" }
+    ];
+
+    const ROLE_PERMISSIONS = [
+      { role: "Super Admin", manageUsers: true, manageJobs: true, approveAI: true, viewAnalytics: true, exportData: true },
+      { role: "Admin", manageUsers: true, manageJobs: true, approveAI: true, viewAnalytics: true, exportData: false },
+      { role: "Recruiter", manageUsers: false, manageJobs: true, approveAI: false, viewAnalytics: true, exportData: true },
+      { role: "Candidate", manageUsers: false, manageJobs: false, approveAI: false, viewAnalytics: false, exportData: false }
+    ];
+
+    const ADMIN_LOGS = [
+      { time: "20 Dec, 17:45", admin: "Siddharth Rao", action: "Deactivated user account", target: "vikram.desai@cloudops.in" },
+      { time: "20 Dec, 15:12", admin: "Meera Krishnan", action: "Approved 4 AI-generated questions", target: "Question Bank (REST APIs)" },
+      { time: "19 Dec, 19:20", admin: "Siddharth Rao", action: "Exported platform analytics JSON", target: "Last 30 Days Snapshot" }
+    ];
+
+    const LOGIN_LOGS = [
+      { time: "20 Dec, 18:02", email: "priya.sharma@nexgen.io", ip: "103.21.124.88", status: "Success" },
+      { time: "20 Dec, 17:58", email: "unknown@test-bot.net", ip: "45.142.19.201", status: "Failed" },
+      { time: "20 Dec, 17:40", email: "aarav.patel@example.com", ip: "49.36.212.14", status: "Success" },
+      { time: "20 Dec, 16:15", email: "admin@nexgen.io", ip: "185.220.101.4", status: "Failed" }
+    ];
+
+    const API_LOGS = [
+      { endpoint: "POST /api/v1/interviews/evaluate", reqs: "68,420", latency: "320 ms", errRate: "0.4%" },
+      { endpoint: "GET /api/v1/analytics", reqs: "52,190", latency: "48 ms", errRate: "0.1%" },
+      { endpoint: "POST /api/v1/resume/analyse", reqs: "38,910", latency: "410 ms", errRate: "0.6%" },
+      { endpoint: "POST /api/v1/questions/generate", reqs: "24,540", latency: "540 ms", errRate: "0.8%" }
+    ];
+
+    const ERROR_LOGS = [
+      { time: "20 Dec, 16:22", service: "Email Worker", severity: "Warning", msg: "SMTP retry triggered for batch #412 (timeout)" },
+      { time: "19 Dec, 22:14", service: "AI Evaluation API", severity: "Error", msg: "Rate limit 429 from upstream model — auto-retried successfully" },
+      { time: "18 Dec, 09:05", service: "SQLite Backup", severity: "Info", msg: "Scheduled snapshot completed (142 MB)" }
+    ];
+
+    const userDetailModal = new bootstrap.Modal(document.getElementById("userDetailModal"));
+    const confirmModal = new bootstrap.Modal(document.getElementById("confirmActionModal"));
+    let pendingConfirmCallback = null;
+    let charts = [];
+
+    function showToast(msg) {
+      document.getElementById("toastMessage").textContent = msg;
+      new bootstrap.Toast(document.getElementById("liveToast")).show();
+    }
+
+    function renderKPIs(range = "30d") {
+      const list = KPI_DATA[range] || KPI_DATA["30d"];
+      document.getElementById("kpiGrid").innerHTML = list.map(k => `
+        <div class="col-sm-6 col-xl-3">
+          <div class="iv-card kpi-card h-100">
+            <div class="d-flex justify-content-between align-items-start mb-2">
+              <div class="kpi-icon" style="background:${k.color}15;color:${k.color};">
+                <i data-lucide="${k.icon}" style="width:18px;height:18px;"></i>
+              </div>
+              <span class="badge bg-light text-dark border" style="font-size:0.72rem;">${k.delta}</span>
+            </div>
+            <div class="kpi-value">${k.value}</div>
+            <div class="text-secondary fw-medium" style="font-size:0.79rem;">${k.label}</div>
+          </div>
+        </div>
+      `).join("");
+      lucide.createIcons();
+    }
+
+    function renderCharts() {
+      charts.forEach(c => c.destroy());
+      charts = [];
+
+      // 1. User Registration Trends
+      charts.push(new Chart(document.getElementById("userRegChart"), {
+        type: "line",
+        data: {
+          labels: ["Jul", "Aug", "Sep", "Oct", "Nov", "Dec"],
+          datasets: [
+            { label: "Candidates", data: [1420, 1680, 1890, 2140, 2410, 2780], borderColor: "#4F46E5", backgroundColor: "rgba(79,70,229,0.08)", fill: true, tension: 0.35 },
+            { label: "Recruiters", data: [68, 84, 96, 112, 134, 154], borderColor: "#16A34A", tension: 0.35 }
+          ]
+        },
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: "bottom" } } }
+      }));
+
+      // 2. Interview Activity Trends
+      charts.push(new Chart(document.getElementById("interviewTrendChart"), {
+        type: "bar",
+        data: {
+          labels: ["Jul", "Aug", "Sep", "Oct", "Nov", "Dec"],
+          datasets: [
+            { label: "Scheduled", data: [980, 1120, 1340, 1520, 1790, 2010], backgroundColor: "#CBD5E1", borderRadius: 5 },
+            { label: "Completed", data: [840, 990, 1190, 1380, 1620, 1840], backgroundColor: "#4F46E5", borderRadius: 5 }
+          ]
+        },
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: "bottom" } } }
+      }));
+
+      // 3. Candidate Performance Distribution
+      charts.push(new Chart(document.getElementById("perfDistChart"), {
+        type: "bar",
+        data: {
+          labels: ["0–40", "41–60", "61–75", "76–85", "86–100"],
+          datasets: [{ label: "Candidates", data: [240, 820, 2410, 3120, 1720], backgroundColor: ["#EF4444", "#F59E0B", "#0EA5E9", "#4F46E5", "#16A34A"], borderRadius: 5 }]
+        },
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } }
+      }));
+
+      // 4. Recruiter Activity
+      charts.push(new Chart(document.getElementById("recruiterActivityChart"), {
+        type: "doughnut",
+        data: {
+          labels: ["Jobs Posted", "Shortlists", "Offers Made"],
+          datasets: [{ data: [1126, 2840, 480], backgroundColor: ["#4F46E5", "#0EA5E9", "#16A34A"], borderWidth: 0 }]
+        },
+        options: { responsive: true, maintainAspectRatio: false, cutout: "64%", plugins: { legend: { position: "bottom" } } }
+      }));
+
+      // 5. Assessment Completion Rates
+      charts.push(new Chart(document.getElementById("completionRateChart"), {
+        type: "bar",
+        data: {
+          labels: ["Tech", "Coding", "Aptitude", "HR", "Comm."],
+          datasets: [{ label: "Completion %", data: [91, 84, 95, 88, 92], backgroundColor: "#0D9488", borderRadius: 5 }]
+        },
+        options: { responsive: true, maintainAspectRatio: false, scales: { y: { max: 100 } }, plugins: { legend: { display: false } } }
+      }));
+
+      // 6. Most Popular Job Roles
+      charts.push(new Chart(document.getElementById("popularRolesChart"), {
+        type: "bar",
+        data: {
+          labels: ["Full-Stack", "Backend", "Frontend", "Data Analyst", "DevOps"],
+          datasets: [{ label: "Applications", data: [4210, 3180, 2640, 2190, 1340], backgroundColor: "#4F46E5", borderRadius: 5 }]
+        },
+        options: { indexAxis: "y", responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } }
+      }));
+
+      // 7. Platform Usage Statistics
+      charts.push(new Chart(document.getElementById("platformUsageChart"), {
+        type: "line",
+        data: {
+          labels: ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"],
+          datasets: [{ label: "Daily Active Sessions", data: [3120, 3480, 3690, 3540, 3810, 2940, 2680], borderColor: "#8B5CF6", backgroundColor: "rgba(139,92,246,0.1)", fill: true, tension: 0.35 }]
+        },
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: "bottom" } } }
+      }));
+    }
+
+    function renderUsers() {
+      const q = (document.getElementById("userSearch").value || document.getElementById("globalSearch").value).trim().toLowerCase();
+      const roleF = document.getElementById("userRoleFilter").value;
+      const statusF = document.getElementById("userStatusFilter").value;
+
+      const filtered = USERS.filter(u => {
+        const matchQ = !q || u.name.toLowerCase().includes(q) || u.email.toLowerCase().includes(q) || u.id.toLowerCase().includes(q);
+        const matchR = roleF === "all" || u.role === roleF;
+        const matchS = statusF === "all" || u.status === statusF;
+        return matchQ && matchR && matchS;
+      });
+
+      const tbody = document.getElementById("usersTableBody");
+      if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="6" class="text-center text-secondary py-4">No matching users found.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(u => `
+        <tr>
+          <td>
+            <div class="fw-semibold text-dark">${u.name}</div>
+            <div class="text-secondary" style="font-size:0.76rem;">${u.email} • ${u.id}</div>
+          </td>
+          <td><span class="status-pill ${u.role === 'Admin' ? 'pill-primary' : 'pill-neutral'}">${u.role}</span></td>
+          <td class="text-secondary">${u.org}</td>
+          <td class="text-secondary">${u.created}</td>
+          <td><span class="status-pill ${u.status === 'Active' ? 'pill-success' : 'pill-error'}">${u.status}</span></td>
+          <td class="text-end">
+            <div class="d-inline-flex gap-2">
+              <button class="btn-outline-iv py-1 px-2" style="font-size:0.76rem;" onclick="viewUser('${u.id}')">Details</button>
+              <button class="btn-outline-iv py-1 px-2 ${u.status === 'Active' ? 'text-danger' : 'text-success'}" style="font-size:0.76rem;" onclick="confirmToggleUser('${u.id}')">
+                ${u.status === "Active" ? "Deactivate" : "Activate"}
+              </button>
+            </div>
+          </td>
+        </tr>
+      `).join("");
+    }
+
+    function filterRoleFromSidebar(role) {
+      document.getElementById("userRoleFilter").value = role;
+      renderUsers();
+    }
+
+    function viewUser(id) {
+      const u = USERS.find(x => x.id === id);
+      if (!u) return;
+      document.getElementById("userDetailBody").innerHTML = `
+        <div class="d-flex justify-content-between mb-2"><span class="text-secondary small">User ID</span><span class="fw-semibold small">${u.id}</span></div>
+        <div class="d-flex justify-content-between mb-2"><span class="text-secondary small">Full Name</span><span class="fw-semibold small">${u.name}</span></div>
+        <div class="d-flex justify-content-between mb-2"><span class="text-secondary small">Email</span><span class="fw-semibold small">${u.email}</span></div>
+        <div class="d-flex justify-content-between mb-2"><span class="text-secondary small">Role</span><span class="fw-semibold small">${u.role}</span></div>
+        <div class="d-flex justify-content-between mb-2"><span class="text-secondary small">Organization / Track</span><span class="fw-semibold small">${u.org}</span></div>
+        <div class="d-flex justify-content-between mb-2"><span class="text-secondary small">Created Date</span><span class="fw-semibold small">${u.created}</span></div>
+        <div class="d-flex justify-content-between"><span class="text-secondary small">Last Login</span><span class="fw-semibold small">${u.lastLogin}</span></div>
+      `;
+      userDetailModal.show();
+    }
+
+    function confirmToggleUser(id) {
+      const u = USERS.find(x => x.id === id);
+      if (!u) return;
+      const nextStatus = u.status === "Active" ? "Deactivated" : "Active";
+      document.getElementById("confirmModalTitle").textContent = `${nextStatus === "Deactivated" ? "Deactivate" : "Activate"} Account`;
+      document.getElementById("confirmModalMessage").textContent = `Are you sure you want to change ${u.name} (${u.email}) to "${nextStatus}"? This action will be recorded in the Admin Activity Logs.`;
+      pendingConfirmCallback = () => {
+        u.status = nextStatus;
+        ADMIN_LOGS.unshift({
+          time: "Just now",
+          admin: "Siddharth Rao",
+          action: `${nextStatus === "Deactivated" ? "Deactivated" : "Activated"} user account`,
+          target: u.email
+        });
+        renderUsers();
+        renderSecurityTables();
+        showToast(`${u.name} is now ${nextStatus}.`);
+      };
+      confirmModal.show();
+    }
+
+    function renderSecurityTables() {
+      const permCheck = (val) => val
+        ? `<i data-lucide="check-circle-2" style="width:16px;height:16px;color:var(--success);"></i>`
+        : `<i data-lucide="minus-circle" style="width:16px;height:16px;color:#CBD5E1;"></i>`;
+
+      document.getElementById("permissionsBody").innerHTML = ROLE_PERMISSIONS.map(r => `
+        <tr>
+          <td class="fw-semibold">${r.role}</td>
+          <td>${permCheck(r.manageUsers)}</td>
+          <td>${permCheck(r.manageJobs)}</td>
+          <td>${permCheck(r.approveAI)}</td>
+          <td>${permCheck(r.viewAnalytics)}</td>
+          <td>${permCheck(r.exportData)}</td>
+        </tr>
+      `).join("");
+
+      document.getElementById("adminLogsBody").innerHTML = ADMIN_LOGS.map(l => `
+        <tr>
+          <td class="text-secondary">${l.time}</td>
+          <td class="fw-semibold">${l.admin}</td>
+          <td>${l.action}</td>
+          <td class="text-primary">${l.target}</td>
+        </tr>
+      `).join("");
+
+      document.getElementById("loginLogsBody").innerHTML = LOGIN_LOGS.map(l => `
+        <tr>
+          <td class="text-secondary">${l.time}</td>
+          <td>${l.email}</td>
+          <td class="text-secondary">${l.ip}</td>
+          <td><span class="status-pill ${l.status === 'Success' ? 'pill-success' : 'pill-error'}">${l.status}</span></td>
+        </tr>
+      `).join("");
+
+      document.getElementById("apiLogsBody").innerHTML = API_LOGS.map(a => `
+        <tr>
+          <td class="fw-semibold"><code>${a.endpoint}</code></td>
+          <td>${a.reqs}</td>
+          <td>${a.latency}</td>
+          <td><span class="status-pill pill-success">${a.errRate}</span></td>
+        </tr>
+      `).join("");
+
+      document.getElementById("errorLogsBody").innerHTML = ERROR_LOGS.map(e => `
+        <tr>
+          <td class="text-secondary">${e.time}</td>
+          <td class="fw-semibold">${e.service}</td>
+          <td><span class="status-pill ${e.severity === 'Error' ? 'pill-error' : e.severity === 'Warning' ? 'pill-warning' : 'pill-primary'}">${e.severity}</span></td>
+          <td class="text-secondary">${e.msg}</td>
+        </tr>
+      `).join("");
+
+      lucide.createIcons();
+    }
+
+    function exportFile(filename, content, mime) {
+      const blob = new Blob([content], { type: mime });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    }
+
+    // Event Listeners
+    document.getElementById("confirmModalProceedBtn").addEventListener("click", () => {
+      if (typeof pendingConfirmCallback === "function") pendingConfirmCallback();
+      pendingConfirmCallback = null;
+      confirmModal.hide();
+    });
+
+    document.getElementById("globalDateRange").addEventListener("change", (e) => {
+      renderKPIs(e.target.value);
+      showToast(`Updated overview for ${e.target.options[e.target.selectedIndex].text}.`);
+    });
+
+    ["userSearch", "globalSearch"].forEach(id => document.getElementById(id).addEventListener("input", renderUsers));
+    ["userRoleFilter", "userStatusFilter"].forEach(id => document.getElementById(id).addEventListener("change", renderUsers));
+
+    document.getElementById("exportAnalyticsBtn").addEventListener("click", () => {
+      exportFile("intervue-platform-analytics.json", JSON.stringify({ exportedAt: new Date().toISOString(), kpis: KPI_DATA, apiLogs: API_LOGS }, null, 2), "application/json");
+      showToast("Platform analytics exported (JSON).");
+    });
+
+    document.getElementById("menuExportBtn").addEventListener("click", (e) => {
+      e.preventDefault();
+      document.getElementById("exportAnalyticsBtn").click();
+    });
+
+    document.getElementById("exportUsersCsvBtn").addEventListener("click", () => {
+      const headers = "ID,Name,Email,Role,Organization,Created,Status\n";
+      const rows = USERS.map(u => `${u.id},"${u.name}",${u.email},${u.role},"${u.org}",${u.created},${u.status}`).join("\n");
+      exportFile("intervue-users.csv", headers + rows, "text/csv;charset=utf-8");
+      showToast("Users table exported (CSV).");
+    });
+
+    // Mobile Sidebar
+    const sidebar = document.getElementById("sidebar");
+    const backdrop = document.getElementById("sidebarBackdrop");
+    document.getElementById("menuToggle").addEventListener("click", () => {
+      sidebar.classList.toggle("show");
+      backdrop.classList.toggle("show");
+    });
+    backdrop.addEventListener("click", () => {
+      sidebar.classList.remove("show");
+      backdrop.classList.remove("show");
+    });
+
+    // Init
+    document.addEventListener("DOMContentLoaded", () => {
+      renderKPIs("30d");
+      renderCharts();
+      renderUsers();
+      renderSecurityTables();
+    });
+  </script>
+</body>
+</html>
